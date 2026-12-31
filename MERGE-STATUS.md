@@ -10,7 +10,7 @@ config `~/.arduino15/arduino-cli.yaml`).
 
 ## v2.1.0 HaleHound v3.5.5 hybrid modules
 
-Source reference: `/home/OliverTwist/rnd/halehound-re/v355-beautified`
+Source reference: `/home/OliverTwist/Rhodium/halehound-re/v355-beautified`
 (HaleHound-CYD v3.5.5 MIT snapshot, 66 files / 80,028 lines). Naming rule:
 RFID excluded by request; CC1101 SubGHz, NRF24 2.4 GHz, Jam Detect
 SubGHz/2.4 GHz, Radio Test and other external-radio features excluded because
@@ -188,7 +188,7 @@ Both chips on the AWOK Dual C5 were flashed with the merged build
   `dual-c5-bridge` package for `e8cd31334efe` is built in
   `build/dual-c5-bridge-1.7.9/`, ready for the next cable swap).
 - **Committed and pushed**: private GitHub repo
-  `https://github.com/0l1v3rTW15t/awokxdag` (`origin`), upstream
+  `https://github.com/0l1v3rTW15t/Rhodium` (`origin`), upstream
   `dagnazty/awokxdag` kept as `upstream`. Commits `9a9b94e`, `28833b5`
   (MERGE-STATUS), `e8cd313` (bridge opcodes + control page), plus a docs commit.
 - Interactive touch tests of the Attacks groups (BLE Spam, Wi-Fi Advanced) and

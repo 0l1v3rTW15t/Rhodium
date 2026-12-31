@@ -1326,8 +1326,8 @@ All notable changes to AxD are documented here. This project follows
 - Touchscreen UI, SD capture manager, status screens, serial controls, build
   workflow, and recovery documentation.
 
-[Unreleased]: https://github.com/0l1v3rTW15t/awokxdag/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/0l1v3rTW15t/awokxdag/compare/v1.7.9...v2.0.0
+[Unreleased]: https://github.com/0l1v3rTW15t/Rhodium/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/0l1v3rTW15t/Rhodium/compare/v1.7.9...v2.0.0
 [1.7.9]: https://github.com/dagnazty/awokxdag/compare/v1.7.8...v1.7.9
 [1.7.8]: https://github.com/dagnazty/awokxdag/compare/v1.7.7...v1.7.8
 [1.7.7]: https://github.com/dagnazty/awokxdag/compare/v1.7.6...v1.7.7
