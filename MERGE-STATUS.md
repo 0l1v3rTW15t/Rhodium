@@ -38,7 +38,8 @@ config `~/.arduino15/arduino-cli.yaml`).
   (build `53fed0c678a2_86eba3f32bac`); boot log reports `ANGLER 2.0.0`,
   `Dual C5 Bridge`, and BLE GATT server up as `Angler-Bridge`. The Screen chip
   was later re-flashed with build `a423d9305f57_4c7bedb8db2b` (240×240 colour
-  logo boot splash); boot log clean through `[memory] ready`.
+  logo boot splash), then `e946d11ad41e_edb7dc41782c` (green text / purple
+  borders / black background UI theme); boot log clean through `[memory] ready`.
 
 ## Original merge notes (first pass)
 
