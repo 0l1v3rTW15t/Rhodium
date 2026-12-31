@@ -49,8 +49,18 @@ jobs:
         with:
           path: website/dist
 
+      - name: Upload website build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-dist
+          path: website/dist
+          if-no-files-found: error
+
+  # GitHub Pages needs a paid plan for private repositories. Keep the deployment
+  # job opt-in via the repository variable ENABLE_PAGES=true; the build job above
+  # still runs the website tests and uploads the built site as an artifact.
   deploy:
-    if: github.event_name != 'pull_request'
+    if: ${{ github.event_name != 'pull_request' && vars.ENABLE_PAGES == 'true' }}
     needs: build
     runs-on: ubuntu-latest
     permissions:

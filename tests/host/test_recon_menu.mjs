@@ -121,7 +121,7 @@ test('footer Back leaves: picker to Home, tool list to the group picker; paging 
   p.tap(120,298);assert.equal(p.c.reconPage,0);                     // no Prev on page 1
 });
 test('taps in the gaps between cards and below the last card do nothing',()=>{
-  const t=harness();t.c.reconCategory=1;t.c.reconPage=0;t.c.drawReconMenu(); // BLE: 3 tools
+  const t=harness();t.c.reconCategory=2;t.c.reconPage=0;t.c.drawReconMenu(); // RF & Packets: 3 tools
   const before=t.calls.length;
   for(const y of [num('kMenuFirstY')-2,                    // above first card
                   num('kMenuFirstY')+num('kMenuRowHeight')+2, // gap after card 0

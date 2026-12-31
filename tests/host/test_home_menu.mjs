@@ -7,6 +7,8 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const read=name=>readFileSync(new URL(`../../AWOKxDAG/${name}`,import.meta.url),'utf8');
 const main=read('AWOKxDAG.ino'), input=read('input.ino');
+const common=read('awok_common.h');
+const productName=common.match(/kProductName\[\]\s*=\s*"([^"]+)"/)?.[1]||'RHODIUM';
 function block(source,start){
   assert.ok(start>=0);let end=source.indexOf('{',start)+1,depth=1;
   while(depth){if(source[end]==='{')depth++;if(source[end]==='}')depth--;end++;}
@@ -36,7 +38,7 @@ const rowY=r=>num('kHomeFirstY')+r*num('kHomeRowPitch')+Math.floor(cardH/2);
 
 function harness(){
   const cards=[],footers=[],calls=[];let header=[];
-  const targets={drawReconMenu:'kRecon',drawAttacksMenu:'kAttacks',openMonitorMenu:'kMonitor',
+  const targets={drawReconMenu:'kRecon',openAttacksMenu:'kAttacks',openMonitorMenu:'kMonitor',
     drawGps:'kGps',openFilesManager:'kFiles',openSettings:'kSettings',drawStatus:'kStatus'};
   const c=vm.createContext({String,max:Math.max,min:Math.min,
     homePage:0,homeOverlay:false,reconCategory:0,reconPage:9,sdReady:true,
@@ -45,6 +47,7 @@ function harness(){
     kHomeTilesPerPage:num('kHomeTilesPerPage'),kHomeFirstY:num('kHomeFirstY'),
     kHomeRowPitch:num('kHomeRowPitch'),kHomeTileHeight:cardH,
     kHomeTileCount:tiles.length,kHomeTiles:tiles,kVersion:'1.7.4',
+    kProductName:productName,
     kBackground:0,kMuted:1,kAccent:2,kBad:3,
     kHomeRecon:'kHomeRecon',kHomeAttacks:'kHomeAttacks',kHomeMonitor:'kHomeMonitor',
     kHomeGps:'kHomeGps',kHomeFiles:'kHomeFiles',kHomeSettings:'kHomeSettings',
@@ -87,7 +90,7 @@ test('Files and Settings are reachable directly without the Status screen',()=>{
   t.c.drawHome();t.tap(120,rowY(1));assert.equal(t.calls.at(-1)[0],'openSettings');
 });
 test('every destination and the recon reset route from its card',()=>{
-  const page1=['drawReconMenu','drawAttacksMenu','openMonitorMenu','drawGps'];
+  const page1=['drawReconMenu','openAttacksMenu','openMonitorMenu','drawGps'];
   for(let row=0;row<4;row++){
     const t=harness();t.c.drawHome();t.tap(120,rowY(row));
     assert.equal(t.calls.at(-1)[0],page1[row]);
