@@ -1,10 +1,76 @@
-# AxD
+```text
+                             i                                                            "
+                            |>"1~^                                                    'i[".?
+                           ?1 !!  x}                                                i}  ;> I!
+                           +''[^^1_ !/~              ,>])||+ :ii!I`              ;-" >(^ l^ I
+                          ]< n.  l[qx  (1^   "i|L0JXzzzvj|[_ ^:!~-_~<_[[i`     >~  |a['  ._ '<
+                      '  )~ /i     {L#u  lJ?}[^!     ."^.      '":^       ">;{;  faCl     ;_ '}
+                       />( ~}+      -v*ou" I) I,                       ` : i, .xhMj;      ,!: !,<
+                       ll: u;_ ,     {rfk#mI [l   ]x,              '1[   ,) ^mWaz[<     " , -  ',      ^
+              {fx/] I`  _`^x!  :     ,j_[nWqj^ .:_[  _f|>li<<iII[|+. >~,^  nZB/):-'     `  ^<' ;   ! +rYXr?
+             1f{1_l{{:  ~ `/\        ~)?_u 1MZx<       InXn`.vUui       l/CMf \>;!:        i_  :  :[1I>)
+c,
+              -+<_>-(r; ~ +/|+ ;l    '_c)I,lqdwv?)  /{(uUzU  LkOX{}|` }}vphO<.^l_,     "^ ;<i! , 'nr-<^[++>
+             {}}]-_?n]  <  1 "!. I.   ;?)?>  .mkv+;.<rZwmZX"^m$$8qn+.I+vop:  ""I,.    ^  ,' I  ^  -X[~?[([;
+             !:l<[+[fxC!i `!    ^..       )l' -Z1I)(wkqpmCX1/@$$$&ZJ)1I1Q{  .'.        '    .. "I0vu)_1~; .
+              `{r-^,><Cq}; +   ^          \,  QUx0Ydqp0mqZvI+w$$@ahmZcLuvz.  :              , .}hm>iI"<x(l
+               ;1(?<ncf~!'i ^">    '    !! .}vcdWn#MoQCwkpC?)$$$oZ0kbdtWdr[i   .    `        ^ ;?tUx~!)/I
+                 \|>/LYL/  :; "! I:      |]ujXdCqO(aWaUY0qZ(v$W#0zw#o/CbYwx><"i       + `^  '  \OXCjI{,
+               -J|. ]-~?Q|`  i".^\;"~"\XXUz{!vub@hXx_~~1Y0q/uMdJ{~~+fzb@qf(";_{{]i':+ (< .:   {O]~~-' :+l
+              {Lr  [][)/nf>'."1Lf<]\:      ^UuLW@$U\mCY\l0q|fo0>|CzQ|u$$ac[1`      .1(l?Yj`.`>xrt},>!  >]~
+             _Lf .:_+{+\u>:,"lif0bqqj;.< .!  Cux(&$$hvU\| YilL`}tcfq$$$\)}?  `^ l.^)Zqkwx~!;;l<nt><     +[I
+         '  _L/  [|-1?)?_1nuf}~<-zqQC0x" !+\I    [+UW$zOUc\  (YXQr$8J<i    "1-i'`j0Q0dJ}~+}jcu{-_<` -+   i_,
+          {_zt:  <[fr\cUx~      ~(j?i.zQ<`l[CY]I  +l +QxoBj[+n$*nL~ `;  ,-nQ1>^<CY :~tt-      -fvvXx~     ^l;     `,
+           )x?      ^!I/ l;  ]!    ,_[jpt  !\Z*#m|` "  (L@Wfr&$Qt     {Q*#Z/>  {p\~}:.   'l   ^ ]"  '     <`   ^~~
+          ,v)     I?  ] +. 1)         YwQO|I ;[nXXt" ]` |d$!I%*\' I `/YJc)l ,{CCzr         ,>  ! !      ~I   ;]]`
+          ]\i   .)"    _  r,:/{"`"  ;0Y!U*bMaLvm*C^  ,IJUa$JX$hQu .  'u*bJXk#daU^[jI     ;I  i  i     ~+   >_?!
+          u>  _|i        jr/^   :fvn\(|[~   _#-  'c] JtbB$0YYq$8m-/`!\`  I0[   ,lll<+}]"    Ii>     >`   ;<<I     "
+         ^?^//<    :?+` +tI!  :<   !nu{`!i:+l nx" _X)Qq#i rcXC lkCr\->  {t `I`^^ ^+_l   '    'i,  '    lii!    <_.
+         ~\|    <1)!    ' f 1)_~         ~f/|"I<x~Lo$tv          z]hC]I>I' <+]I         ',:l i       ;;;"   l-?"
+       <i    .)//I    ':" f_1 +)|I` ,':i "Y    }L{;Q%W+          I*ht^,+;    (" ..     ^,, ,,<     :,,    Iii
+         I ]r(t`   '{}[   +{  f"`x(_: .^,      )]1}MkU>    ]}    ,0mCi, i           !Il` i  ,,   ,`    .:Ii
+        ;1tt<   `1\}       <  i. if(|x+  [^'    Y ?" J#)~< OC I+)hY:'I ?      ,  '>!:>.  ^  '        ,Ii  ^~!
+       -1`   ;t/{>             ' f.\\  ?..(l      -mr'}JOkjjt)*pQ|`-J>      ';  "  ,> :            ,,,    -}>
+     -    x+:1                  1/+  i   )+1l,    )#C+O{;+` '`II)Qluh1    ' ,"I   `  `Ii        ^^"      '-+^
+          ~>:                    ]>  .II  t-)~     #o];Y+Q'JzIX}f<]oa     `I`i  ^'    ;                  I>l'
+  I1-il;I~|nXCJzn/}~I^       ;|l  >(  i    ; ^,    U$\   ^    .   )%Y       .       ,:  lu<          ',!+](rvzvcznt?.
+       !~   _}}}}[<    ..    `'    ';|<   ;~++-??_. Lj            \m ,;li>i<>iill,  j-:      "                ^'
+       I  u0CJUUUYYX _YY{ t0zz|           |OLCCCU,"  ~    .       <  :(1{}}}{1)_ :I        '.+)<<  <+~~~+__   ,"  .
+     .}  QOQ;   mQC^^JZX.r?QOL^          YL-  ~LU[ 1` . '`   '       !,^?][l""`    .``''`.  >i]?I .]?I       <-_    "
+    ^I  rww{   nZO? vqwl  Ypq+ vwn  YwY    _-{mZc ;czt|zn(             "|(-  {}?  `{{^  1)+  [)[  }}}_~~~" "}?[{1[^
+    !i -QLf   ?CU\ 1JU?  )CC(  n0t"ZOj    {UUJJ{  tOC[,ut( "           (_+   1]~ ,)1{` 1}I  I[];  >-__?}[]  ;}[^
+    ^ ln/t   'r\( i\(]  ;t|{   \xnuu?        xt\ :nt1                 >II'   \?i-]+_?i?_:   _il       ,>>:  ]+<
+    "^r{{[!!<r1): 1}]   }{{I   {1){"  _OLzunj(1' c(|    `+++++~~~+l  `<;:    1+<>I l~<!.   Il;" _-:,";iII  :~!l""
+   ~  _t||\()(<  ?|||` _jt1    )f)     |uxxxr,  urx"   ;OQCJJUJCLJl  +ll"    ?><^  I<>     ->>  <_+~~<~l    <++_` '
+    '!  .'.                         ',I: ''.'..       ''''''```^",^
+    ,?Yc(~!<](\1?>;,"^`''^,^       .:l~)]_'      l)                  ?+      "-[[!;^        .`'       ':i>+l  "+[[,
+                  _r-^  ~[      ~~.  )/({ ^:  ;> +%  i            <' W}      , +]??'  :~      ^;  "  ;
+                    1\lI'              +[":.  ^f >Bo>I/,         v!Iakl :   .;^+-               `.^:
+                      ]r}{l          i   -,   ;]~:omL}qO c    z Qd]0OY`''    `+   l:         'i  "
+                       `(1_)1        :    ,    }<<|m}^Qk+Zt~[tp~qX`]\~ ';    !    ;"       !+" "
+                         .[[_1x~                U+<I> ');[<_+l?:?' ''`'-          ^     "[-I^:
+                            ;t~?r0+             Cj)[];^m+"    `"\  I`,![             ^/)-I!^
+                               l)fc0Qr>         ;,U'\1]`:`^  " ` ":I >.          ^[)1_ii^
+                                  ;)/t\rXtI`     :|  UUi)z[l;+\< ~<  :.      '_1-<i;;'
+                                       li,",l[/?` > ^[n 1xZu|Y], <:  '  "!:``` ^"
+                                                  + |^r  ]x++];  _ : ,
+                                                   '1+}<   1i   ` `;
+                                                      -x`       ";
+                                                       '{!     ".
+                                                        `\    !
+                                                          ,
+```
 
-**Dual-band Wi-Fi / BLE penetration-testing toolkit for the ESP32-C5**, with
-profiles for AWOK Dual C5 and NM-CYD-C5 touchscreen hardware.
+# ANGLER
 
-- **Version:** 1.7.9
-- **Author:** dag nazty
+**ANGLER** is a merged ESP32 firmware built on the **AxD v1.7.9** base by
+dag nazty, adding active and passive tools from ESP32Marauder and
+HaleHound-CYD. It is a dual-band Wi-Fi / BLE penetration-testing toolkit for
+the ESP32-C5, with profiles for AWOK Dual C5 and NM-CYD-C5 touchscreen hardware.
+
+- **Version:** 2.0.0
+- **Author:** 0l1v3rTW15t
+- **Upstream base:** AxD by dag nazty (MIT)
 - **Targets:** ESP32-C5, classic ESP32, and ESP32-S3 boards listed below
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 
@@ -24,7 +90,7 @@ both use the full 240 × 135 display. See the
 and validation status.
 
 An experimental **LILYGO T-Dongle-C5** profile adds the BLE phone bridge for
-the Cardputer. Its screen shows the AxD logo plus BLE and SD status. The 16 MB
+the Cardputer. Its screen shows the ANGLER boot splash plus BLE and SD status. The 16 MB
 flash and PSRAM are configured in the release build;
 see the [T-Dongle-C5 bridge notes](docs/t-dongle-c5-bridge.md).
 
@@ -74,9 +140,10 @@ targets and physical validation status.
 
 ## Features
 
-Merged Marauder / HaleHound active and passive tools (Wi-Fi Advanced tests,
-BLE Spam, Drone Remote ID, BLE Beacons) are documented in
-[docs/merged-features.md](docs/merged-features.md).
+Merged Marauder / HaleHound active and passive tools (Wi-Fi Advanced tests
+including Probe Flood and Auth Flood, BLE Spam, BLE Spoof broadcasters —
+Remote ID, iBeacon, Eddystone — plus Drone Remote ID and BLE Beacons) are
+documented in [docs/merged-features.md](docs/merged-features.md).
 
 ### Recon (passive)
 - **Wi-Fi Scan** — dual-band discovery for up to 64 APs shown as cards (SSID,
@@ -358,7 +425,7 @@ page; an already stopped detector shows **Back**. **Groups** returns to the pick
   tracked in [Wardriving improvements](docs/wardrive-improvement-plan.md).
 
 ### Link (two-unit)
-- **Link Mode** — pairs two AxD units (any mix of C5 and original 2.4 GHz
+- **Link Mode** — pairs two ANGLER units (any mix of C5 and original 2.4 GHz
   boards, Touch or Mini) over an ESP-NOW back-channel using a display-and-confirm
   4-digit code — no typing on either board. Powers **Split Wardrive**: the pair
   divides the channels so each unit scans a different part of the spectrum and the
@@ -635,9 +702,8 @@ python3 scripts/flash_firmware.py dual-esp32-touch-v1
 python3 scripts/flash_firmware.py dual-esp32-touch-bridge-v1
 ```
 
-The bridge advertises as **`AxD-Bridge`** over BLE. Open the control page —
-`https://dagnazty.github.io/awokxdag/control.html` (or the local
-`website/public/control.html`) — in **Bluefy** on iOS or **Chrome** on Android
+The bridge advertises as **`Angler-Bridge`** over BLE. Open the control page —
+`website/public/control.html` (or serve the built site) — in **Bluefy** on iOS or **Chrome** on Android
 (Safari has no Web Bluetooth), tap **Connect**, then pick a **Target chip**:
 
 - **This bridge** — the orange chip runs the tool *locally* (Wi-Fi/BLE scan,
@@ -748,10 +814,10 @@ for pin mapping, controls, recovery, and measured results.
 
 ### Cardputer + LILYGO T-Dongle-C5 phone bridge (experimental)
 
-The T-Dongle-C5 runs the headless `AxD-Bridge` BLE service. The phone control
+The T-Dongle-C5 runs the headless `Angler-Bridge` BLE service. The phone control
 page can target **This bridge** for tools on the dongle or **Screen chip** to
 relay commands to the Cardputer over ESP-NOW. The dongle has 16 MB flash and
-8 MB PSRAM; its onboard screen shows the AxD logo and bridge status.
+8 MB PSRAM; its onboard screen shows the ANGLER boot splash and bridge status.
 
 ```bash
 python3 scripts/build_firmware.py lilygo-t-dongle-c5-bridge
@@ -779,7 +845,7 @@ python3 scripts/build_firmware.py dual-esp32-mini-bridge-v1
 
 Each classic Touch/Mini revision has a matching `*-bridge-v1`, `*-bridge-v2`,
 or `*-bridge-v3` artifact. These headless builds preserve the selected board's
-GPS/SD wiring, expose the same `AxD-Bridge` BLE service as the C5 bridge, and
+GPS/SD wiring, expose the same `Angler-Bridge` BLE service as the C5 bridge, and
 relay only across the classic ESP32's supported 2.4 GHz channels.
 
 ## Hardware map (Dual C5 Touch)
