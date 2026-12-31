@@ -1079,14 +1079,13 @@ void drawBootScreen() {
 #elif defined(AWOK_HEADLESS)
   // Headless bridge: no splash.
 #else
-  // XBM stores black source pixels as set bits. Painting those black over a
-  // white canvas preserves the supplied white-on-black composition exactly.
-  display.fillScreen(ILI9341_WHITE);
-  // The splash bitmap is authored at the 240x320 design size; centre it on the
-  // panel (identity on 240x320, a framed logo on the larger Pancake screen).
-  display.drawXBitmap((kScreenWidth - kBootScreenWidth) / 2,
-                      (kScreenHeight - kBootScreenHeight) / 2, kBootScreenBitmap,
-                      kBootScreenWidth, kBootScreenHeight, ILI9341_BLACK);
+  // 240x240 full-colour RGB565 splash, centred on the panel (40 px black bars
+  // top/bottom on the 240x320 Touch, wider margins on the 320x480 Pancake).
+  display.fillScreen(ILI9341_BLACK);
+  display.drawRGBBitmap((kScreenWidth - kBootScreenWidth) / 2,
+                        (kScreenHeight - kBootScreenHeight) / 2,
+                        kBootScreenBitmap, kBootScreenWidth,
+                        kBootScreenHeight);
   display.present();  // setup() blocks on delay() next; show the splash now
 #endif
 }

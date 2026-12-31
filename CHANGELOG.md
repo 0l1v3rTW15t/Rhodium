@@ -25,10 +25,13 @@ All notable changes to AxD are documented here. This project follows
 ### Changed
 
 - Rebranded the firmware as **ANGLER** v2.0.0 with a new abyssal theme
-  (deep-navy canvas, slate panels, aqua accent), new Touch and Mini boot splash
-  art generated from `scripts/gen_brand_art.py`, new website/control-page
+  (deep-navy canvas, slate panels, aqua accent), new Mini boot splash art
+  generated from `scripts/gen_brand_art.py`, new website/control-page
   palette and brand logo/favicons, BLE bridge name `Angler-Bridge`, and
   WiGLE `appRelease=Angler` metadata.
+- Replaced the Touch boot splash with a full-colour 240×240 RGB565 logo
+  (generated from `assets/boot_screen_source.png` by
+  `scripts/gen_boot_screen.py`) centred on the 240×320 panel.
 
 ## [1.7.9] - 2026-12-01
 

@@ -90,7 +90,7 @@ bool radiosCoexist = true;
 #else
 #include "touch_display.h"     // buffered ILI9341 wrapper (kills refresh flicker)
 #endif
-#include "boot_screen_data.h"  // 240x320 splash (Touch; centered on Pancake); unused on the Mini
+#include "boot_screen_data.h"  // 240x240 colour RGB565 splash (Touch/Pancake); unused on the Mini
 #endif
 
 // The UI is authored in a 240x320 design grid. On boards whose panel matches
