@@ -24,6 +24,13 @@ config `~/.arduino15/arduino-cli.yaml`).
 - Docs updated: `README.md`, `CHANGELOG.md` (`2.0.0`), `docs/merged-features.md`.
 - Verified: `dual-c5-touch` 71 % flash / 47 % RAM, `dual-c5-mini` 70/43,
   `dual-c5-bridge` 64/39, `pancake-c5` 70/46; website `npm test` 8/8 pass.
+- **Hardware validation (2026-12-31)**: flashed `dual-c5-touch` v2.0.0
+  (`build=405d7f9f42b1_86eba3f32bac`) to the Screen chip (white port, MAC
+  `…10:70`); boot log reports `ANGLER starting` / `ANGLER 2.0.0`, SD mounted,
+  ESP-NOW link up. `$CMD,76,1` started iBeacon BLE Spoof (17 adverts) and
+  `$CMD,255,0` stopped it cleanly with audit log entries. The bridge chip still
+  runs the older build; `build/dual-c5-bridge-2.0.0` is packaged for the next
+  orange-port flash.
 
 ## Original merge notes (first pass)
 
@@ -101,9 +108,8 @@ Both chips on the AWOK Dual C5 were flashed with the merged build
 - On-device touch/menu testing of the new active tools (BLE Spam profiles,
   BLE Spoof broadcasters, Wi-Fi Advanced modes) and Drone Remote ID with real
   aircraft traffic.
-- Flash the v2.0.0 packages (`build/dual-c5-touch-2.0.0`,
-  `build/dual-c5-bridge-2.0.0`) to the Dual C5 chips and eyeball the new boot
-  splash/theme on hardware.
+- Flash `build/dual-c5-bridge-2.0.0` to the bridge chip (needs cable swap to
+  the orange port) and eyeball the new boot splash/theme on the physical screen.
 
 ## Reference sources / notes
 
