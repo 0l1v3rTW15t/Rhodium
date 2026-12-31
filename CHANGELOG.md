@@ -5,6 +5,19 @@ All notable changes to AxD are documented here. This project follows
 
 ## [Unreleased]
 
+### Added
+
+- Merge active and passive features from ESP32Marauder and HaleHound-CYD into
+  the AxD base: a grouped Attacks menu with **Wi-Fi Advanced** active tests
+  (SAE Commit Flood, Bad Msg EAPOL, Assoc Sleep, CSA Beacon, Quiet Beacon), a
+  **BLE Spam** proximity-advertiser tester (8 profiles), and two passive Recon
+  tools under Bluetooth: **Drone Remote ID** (ASTM F3411 BLE) and **BLE Beacons**
+  (iBeacon / Eddystone / Find My), each with `$`-prefixed serial telemetry and
+  SD CSV export (`drone_remote_id.csv`, `ble_beacons.csv`). Serial shortcuts `a`,
+  `o`, `v` open the Attacks menu, Drone Remote ID and BLE Beacons; the NimBLE
+  `gatt-audit` build profile now keeps the Broadcaster role enabled so BLE spam
+  can advertise.
+
 ## [1.7.9] - 2026-12-01
 
 ### Added

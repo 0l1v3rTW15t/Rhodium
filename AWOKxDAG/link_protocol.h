@@ -210,6 +210,8 @@ enum AxdSource : uint8_t {
   kSourceWardriveStatus = 10, // $WDSTAT dashboard; separate from CSV row stream
   kSourceFiles = 9,           // results char carries SD file manager telemetry/data
   kSourceApDoppelganger = 11, // results char carries $DOPPEL telemetry
+  kSourceDroneId = 12,        // results char carries $DRONEID telemetry
+  kSourceBleBeacon = 13,      // results char carries $BLEBEACON telemetry
 };
 
 // Compact text telemetry shares the 250-byte ESP-NOW budget. The source column

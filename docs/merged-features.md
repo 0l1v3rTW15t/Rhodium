@@ -1,0 +1,149 @@
+# Merged Marauder / HaleHound features
+
+AxD v1.7.9 base plus active and passive tools inspired by
+[ESP32Marauder](https://github.com/AWOK559/ESP32Marauder) and
+[HaleHound-CYD](https://github.com/JesseCHale/HaleHound-CYD), reimplemented in
+AxD style. Active tests are for authorized RF testing only.
+
+## Attacks menu
+
+The **Attacks** home tile now opens a grouped picker (same card/paging layout as
+Monitor): **Wi-Fi Classic**, **Wi-Fi Advanced**, and **BLE Spam**. Every active
+test passes through the Active Confirm gate when enabled in Settings and records
+start/stop entries in the firmware audit log.
+
+### Wi-Fi Classic
+Existing AxD tools, unchanged: Beacon Flood, Evil Portal, Evil Twin, Probe Lure.
+Deauth and Handshake capture still launch from a scanned Wi-Fi result.
+
+### Wi-Fi Advanced (`wifiattacks.ino`)
+
+Targeted against the AP last selected in Wi-Fi Scan (BSSID, channel, SSID, auth
+are captured when the test starts; without a target the tool shows a no-target
+screen). Bursts run every `kWifiAttackBurstMs` (40 ms) on the target channel via
+`esp_wifi_80211_tx(WIFI_IF_STA, …)`.
+
+| Mode | What it sends |
+| --- | --- |
+| SAE Commit Flood | WPA3 SAE Authentication Commit frames (`FC 0xB0`, algorithm 3, transaction 1, group 19 P-256) with a fresh random local station MAC and an mbedtls-generated scalar / x‖y element per frame. |
+| Bad Msg EAPOL | Malformed EAPOL-Key message 1 to broadcast: 153-byte WPA2 template, or the 131-byte WPA3 variant (EAPOL length `0x005F`, key-info `0xCB`, truncated key data) when the target advertises a WPA3 AKM. |
+| Assoc Sleep | Association Requests with the Power Management bit set (`FC 0x1000`), random station MAC per frame, target SSID and a standard IE set (rates, power capability, channels, RSN, operating classes, vendor). |
+| CSA Beacon | Spoofed beacons from the target BSSID carrying a Channel Switch Announcement IE (tag 37) pointing at a different channel in the same band. |
+| Quiet Beacon | Spoofed beacons from the target BSSID carrying a Quiet IE (tag 40) with country, power-constraint, TIM, and extended-rates context. |
+
+SAE crypto (mbedtls CTR-DRBG / ECP P-256) is initialized at start and freed at
+stop. The screen shows IDLE/TRANSMITTING, target details, frames sent, failures,
+and elapsed time; the footer toggles Start/Stop and Back returns to the group.
+
+### BLE Spam (`bleattack.ino`)
+
+Legacy BLE proximity-advertiser tester with 8 profiles: Sour Apple, Apple Juice,
+SwiftPair, Samsung, Fast Pair, Flipper, Spam All (rotates the others), and
+FindMy Spoof. Each cycle (90 ms) builds a ≤ 31-byte non-connectable legacy
+advertisement, assigns a fresh random static address, and starts advertising.
+
+Requires the NimBLE Broadcaster role (`CONFIG_BT_NIMBLE_ROLE_BROADCASTER`),
+legacy (non-extended) advertising, and a non-headless build. The `gatt-audit`
+profile used by `dual-c5-touch`, `dual-c5-mini`, and `nm-cyd-c5` disables only
+the Peripheral role so Broadcaster stays available; the `observer` profile
+disables it and shows a "not available on this build" screen, and the headless
+bridge always reports it unavailable because its BLE radio hosts the phone GATT
+link.
+
+## Recon > Bluetooth additions
+
+### Drone Remote ID (`droneid.ino`)
+
+Passive ASTM F3411 BLE Remote ID scanner. Listens for legacy advertisements with
+service data UUID `0xFFFA`; NimBLE returns service data with the UUID stripped,
+so the payload starts at the Open Drone ID application code `0x0D`, followed by
+a message counter and one or more 25-byte ODID messages (or a Message Pack).
+
+Decoded messages: Basic ID (ID/UA type, 20-byte UAS ID), Location/Vector
+(lat/lon E7, pressure/geodetic altitude, height, horizontal/vertical speed,
+direction, operational status), Self-ID description, System (operator location),
+and Operator ID. Entries merge by MAC address or by UAS ID.
+
+- Screen: paged cards showing the UAS ID (or MAC), RSSI, and decoded coordinates;
+  Back returns to Recon > Bluetooth, Save exports the table.
+- Serial telemetry: `$DRONEID,<addr>,<uasId>,<operatorId>,<rssi>,<lat>,<lon>,<alt_geo_m>,<height_m>,<speed_mps>,<direction_deg>,<description>`
+  (rate-limited to one line per second per drone; forwarded over the bridge as
+  telemetry source `kSourceDroneId = 12` in headless builds).
+- SD export: `/awokxdag/drone_remote_id.csv`.
+
+### BLE Beacons (`blebeacon.ino`)
+
+Passive analyzer for common beacon families:
+
+- **iBeacon** — manufacturer data company `0x004C`, type `0x02 0x15`; UUID,
+  major, minor, TX power.
+- **Eddystone** — service data UUID `0xFEAA`: UID (namespace/instance), URL
+  (scheme-prefix + expansion decoding), TLM (battery mV, temperature, advertise
+  count), and eID (8-byte ID).
+- **Find My** — manufacturer data company `0x004C`, type `0x12`; status byte and
+  key prefix.
+
+- Screen: paged cards showing the beacon kind, identifier, RSSI, and detail;
+  Back returns to Recon > Bluetooth, Save exports the table.
+- Serial telemetry: `$BLEBEACON,<addr>,<kind>,<rssi>,<identifier>,<details>`
+  (rate-limited to one line per second per beacon; bridge telemetry source
+  `kSourceBleBeacon = 13`).
+- SD export: `/awokxdag/ble_beacons.csv`.
+
+Both scanners follow the AxD passive-tool pattern: `ToolBuffer` result tables in
+PSRAM, `ToolQueue` POD hit handoff from the NimBLE callback to the loop task,
+memory released on stop with a `logMemory` entry.
+
+## Serial shortcuts
+
+`i` health report · `a` Attacks menu · `o` Drone Remote ID · `v` BLE Beacons ·
+`h` Home/stop the running tool. While any tool is active only `h` is accepted;
+active tools also stop through the existing `stopActiveTools()` cleanup path.
+
+## Build profiles
+
+NimBLE role flags in `scripts/build_firmware.py`:
+
+| Profile | Disabled roles | Notes |
+| --- | --- | --- |
+| `gatt-audit` | Peripheral only | Central, Observer, and Broadcaster remain enabled; used by Dual C5 Touch/Mini and NM-CYD-C5. |
+| `observer` | Central, Peripheral, Broadcaster | Default for classic ESP32 / Cardputer / Pancake; BLE Spam unavailable. |
+| `bridge` | Central | Headless bridge keeps Peripheral + Broadcaster for the phone link; BLE Spam still gated off by `AWOK_HEADLESS`. |
+
+`--compile-only` verification of the merged tree (2026-12-31):
+
+| Board | Flash | RAM |
+| --- | --- | --- |
+| `dual-c5-touch` | 70 % (2,367,397 B) | 47 % (154,484 B) |
+| `dual-c5-mini` | 70 % (2,355,031 B) | 43 % (142,164 B) |
+| `dual-c5-bridge` | 64 % (2,163,285 B) | 39 % (129,280 B) |
+| `pancake-c5` | 70 % (2,350,795 B) | 46 % (153,324 B) |
+
+Stock baseline at HEAD was 69 % flash / 47 % RAM on `dual-c5-touch`.
+
+## Hardware validation (AWOK Dual C5)
+
+Both chips were flashed with the merged build (`build ID ea4ca75607d3_089dd34e6647`,
+esptool hash verified):
+
+- Flipper/bridge chip (MAC `…10:8c`) — `dual-c5-bridge`, health reply confirms
+  `board=Dual C5 Bridge firmware=1.7.9`.
+- Screen/touch chip (MAC `…10:70`) — `dual-c5-touch`, clean boot, SD mounted,
+  health reply confirms `board=Dual C5 Touch firmware=1.7.9`.
+
+Serial smoke tests on the Screen chip: `o` started/stopped Drone Remote ID and
+wrote `/awokxdag/drone_remote_id.csv`; `v` decoded four live Find My beacons,
+streamed `$BLEBEACON` lines, and wrote `/awokxdag/ble_beacons.csv`; `a` opened
+the new Attacks menu.
+
+Interactive touch testing of the BLE Spam profiles, Wi-Fi Advanced modes, and
+Drone Remote ID against live aircraft traffic is still pending.
+
+## Limitations
+
+- Drone Remote ID is BLE-only (ASTM F3411 Bluetooth 4 service data); Wi-Fi
+  Beacon/NAN Remote ID frames are not decoded by this tool.
+- BLE Spam is unavailable on the headless bridge and on observer-only builds.
+- The phone bridge control page exposes the two new telemetry sources but does
+  not yet have opcodes to start the new tools remotely.
+- Wi-Fi Advanced requires a target AP selected from a prior Wi-Fi Scan.

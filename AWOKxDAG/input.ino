@@ -287,17 +287,8 @@ void dispatchTouch(int x, int y) {
     }
     return;
   }
-  if (currentView == View::kAttacks && y < kFooterTopDesign) {
-    for (int row = 0; row < kAttackCount; ++row) {
-      const int by = kMenuFirstY + row * kMenuRowPitch;
-      if (y >= by && y < by + kMenuCardHeight) {
-        if (row == 0) startBeaconFlood();
-        else if (row == 1) startEvilPortalPlain();
-        else if (row == 2) startEvilTwin();
-        else startProbeLure();
-        return;
-      }
-    }
+  if (currentView == View::kAttacks) {
+    handleAttacksTouch(x, y);
     return;
   }
   if (currentView == View::kTopologyMap) {
@@ -400,6 +391,20 @@ void dispatchTouch(int x, int y) {
     if (a == 0) { stopBleIntel(); drawReconMenu(); }
     else if (a == 3) { lastBleIntelCsvOk = exportBleIntelToSd(); drawBleIntel(); }
     else drawBleIntel();
+    return;
+  }
+  if (currentView == View::kDroneId) {
+    const int a = reconResultFooterHit(x, droneIdCount, true);
+    if (a == 0) { stopDroneId(); drawReconMenu(); }
+    else if (a == 3) { lastDroneIdCsvOk = exportDroneIdToSd(); drawDroneId(); }
+    else drawDroneId();
+    return;
+  }
+  if (currentView == View::kBleBeacon) {
+    const int a = reconResultFooterHit(x, bleBeaconCount, true);
+    if (a == 0) { stopBleBeacon(); drawReconMenu(); }
+    else if (a == 3) { lastBleBeaconCsvOk = exportBleBeaconToSd(); drawBleBeacon(); }
+    else drawBleBeacon();
     return;
   }
   if (currentView == View::kSpectrogram) {
@@ -596,8 +601,32 @@ void dispatchTouch(int x, int y) {
     else drawClientSniffer();
     return;
   }
-  if (currentView == View::kAttacks) {
-    drawHome();
+  if (currentView == View::kBleAttack) {
+    if (x < kDesignWidth / 2) {
+      stopBleAttack();
+      drawAttacksMenu();
+    } else if (!AWOK_BLE_ATTACK_SUPPORTED) {
+      drawHome();
+    } else if (bleAttackActive) {
+      stopBleAttack();
+      drawBleAttack();
+    } else {
+      startBleAttackMode(bleAttackMode);
+    }
+    return;
+  }
+  if (currentView == View::kWifiAttack) {
+    if (x < kDesignWidth / 2) {
+      stopWifiAttack();
+      drawAttacksMenu();
+    } else if (!wifiAttackHasTarget()) {
+      drawHome();
+    } else if (wifiAttackActive) {
+      stopWifiAttack();
+      drawWifiAttack();
+    } else {
+      startWifiAttackMode(wifiAttackMode);
+    }
     return;
   }
   if (currentView == View::kWardrive) {
@@ -881,6 +910,7 @@ bool toolBlocksSerialShortcuts() {
          bleIntelActive || spectrogramActive || harvesterActive || probeIntelActive || karmaWatchActive ||
          beaconWatchActive || authFloodActive || advancedWatchActive ||
          wifi6IntelActive || deauthForensicsActive || apDoppelgangerActive ||
+         bleAttackActive || wifiAttackActive || droneIdActive || bleBeaconActive ||
          locatorActive || fleetHuntActive || topologyActive || linkWardriveActive ||
          linkState == kLinkDiscovering || linkState == kLinkAwaitConfirm;
 }
@@ -917,6 +947,10 @@ bool stopActiveTools() {
   if (wifi6IntelActive) stopWifi6Intel();
   if (deauthForensicsActive) stopDeauthForensics();
   if (apDoppelgangerActive) stopApDoppelganger();
+  if (bleAttackActive) stopBleAttack();
+  if (wifiAttackActive) stopWifiAttack();
+  if (droneIdActive) stopDroneId();
+  if (bleBeaconActive) stopBleBeacon();
   if (locatorActive) stopLocator();
   if (fleetHuntActive) stopFleetHunt();
   if (topologyActive) stopTopologyMap();
@@ -989,6 +1023,9 @@ void handleSerial() {
     }
   }
   if (command == 'b') scanBle();
+  if (command == 'a') openAttacksMenu();
+  if (command == 'o') startDroneIdScan();
+  if (command == 'v') startBleBeaconScan();
   if (command == 's') drawSavedNetworks();
   if (command == 'd') {
     initializeSdCard();

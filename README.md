@@ -74,6 +74,10 @@ targets and physical validation status.
 
 ## Features
 
+Merged Marauder / HaleHound active and passive tools (Wi-Fi Advanced tests,
+BLE Spam, Drone Remote ID, BLE Beacons) are documented in
+[docs/merged-features.md](docs/merged-features.md).
+
 ### Recon (passive)
 - **Wi-Fi Scan** — dual-band discovery for up to 64 APs shown as cards (SSID,
   RSSI, channel, band, auth; saved APs are green), with Prev/Next paging.
@@ -133,6 +137,13 @@ targets and physical validation status.
   Microsoft Swift Pair, and Samsung Continuity / SmartThings. Supports on-device
   scrolling inspection, SD CSV logging to `/awokxdag/ble_intel.csv`, live `$BLEINTEL`
   serial streaming, and a dedicated Web Bluetooth dashboard tab with real-time battery indicators.
+- **Drone Remote ID** — passive ASTM F3411 BLE scanner. Decodes Open Drone ID
+  service data (UUID 0xFFFA, application code 0x0D), including Basic ID, Location /
+  Vector, Self-ID, System and Operator ID messages and Message Packs. Streams
+  `$DRONEID` telemetry and writes `/awokxdag/drone_remote_id.csv`. Passive.
+- **BLE Beacons** — passive iBeacon, Eddystone (UID / URL / TLM / eID) and Apple
+  Find My beacon analyzer. Streams `$BLEBEACON` telemetry and writes
+  `/awokxdag/ble_beacons.csv`. Passive.
 - **Harvester** — all-channel passive EAPOL / PMKID collector. Hops every channel
   recording WPA key frames already in the air (plus one beacon per BSSID for the
   ESSID) to `harvest.pcap`, and writes hashcat-ready PMKID lines. **No deauth is
@@ -227,6 +238,8 @@ ASCII (SSID up to 32 bytes, WPA password 8–63 characters or empty for open Wi-
 enterprise authentication and raw 64-digit PSKs are not supported.
 
 ### Attacks (active — authorized targets only)
+The Attacks menu groups tools into **Wi-Fi Classic**, **Wi-Fi Advanced** and
+**BLE Spam**; every active test asks for confirmation when Active Confirm is on.
 - **Deauth** — per-network from a Wi-Fi result: single AP, or multi-select
   several BSSIDs (a network's 2.4 GHz + 5 GHz radios) and round-robin across
   their channels/bands.
@@ -240,6 +253,15 @@ enterprise authentication and raw 64-digit PSKs are not supported.
   portal.
 - **Probe Lure (PineAP-lite)** — scoped to the last-selected SSID: beacons that
   one network and counts probe requests naming it, logging the probing client.
+- **Wi-Fi Advanced** — targeted against the AP selected in Wi-Fi Scan:
+  **SAE Commit Flood** (WPA3 P-256 SAE commits via mbedtls), **Bad Msg EAPOL**
+  (malformed EAPOL-Key message 1, WPA2/WPA3 variant), **Assoc Sleep** (association
+  requests with the Power Management bit set), **CSA Beacon** and **Quiet Beacon**
+  (spoofed channel-switch / quiet-time beacons).
+- **BLE Spam** — BLE proximity-spam tester with 8 rotating legacy advertising
+  profiles (Sour Apple, Apple Juice, SwiftPair, Samsung, Fast Pair, Flipper,
+  Spam All, FindMy Spoof). Requires the NimBLE Broadcaster role, which the
+  Dual C5 screen/mini profiles keep enabled; unavailable on the headless bridge.
 
 ### Monitor (defensive)
 
@@ -432,7 +454,7 @@ Home  page 1: Recon | Attacks | Monitor | GPS            (footer: version | Next
 
 Recon:        Wi-Fi | Bluetooth | RF & Packets | Field Tools | Network Tools
   Wi-Fi:      Wi-Fi Scan | Saved | WPS Scan | Hidden SSID | Security Audit | Wi-Fi 6 Intel | AP Doppelgänger
-  Bluetooth:  BLE Scan | BLE Trackers | BLE Intel
+  Bluetooth:  BLE Scan | BLE Trackers | BLE Intel | Drone Remote ID | BLE Beacons
   RF & Packets: Channel Map | Spectrogram | Packet Mon
   Field Tools: Clients | Cameras | Harvester | Probe Intel | Fleet Hunter | Topology Map
   (tool Back returns to its group; Groups returns to the Recon picker)
@@ -446,7 +468,10 @@ Network Tools: Connection | Hosts | Services | Results & Upload
   Results & Upload: Last hosts | Last services | Wardrive Upload
   (host/service pages are retained; leaving Network Tools disconnects)
 
-Attacks:      Beacon Flood | Evil Portal | Evil Twin | Probe Lure
+Attacks:      Wi-Fi Classic | Wi-Fi Advanced | BLE Spam
+  Wi-Fi Classic:  Beacon Flood | Evil Portal | Evil Twin | Probe Lure
+  Wi-Fi Advanced: SAE Commit Flood | Bad Msg EAPOL | Assoc Sleep | CSA Beacon | Quiet Beacon
+  BLE Spam:       8 proximity advertiser profiles (2 pages)
               (Deauth / Handshake launch from a scanned Wi-Fi result)
 
 Monitor:      Wi-Fi | Bluetooth | Advanced
@@ -477,7 +502,8 @@ Settings:     Display | GPS & Time | Behavior | Diagnostics
 
 `w` Wi-Fi scan · `c` channel map · `b` BLE scan · `p` clients · `k` packet
 monitor · `m` deauth watch · `g` GPS screen · `n` Link mode · `u` cycle GPS baud
-· `r` toggle raw NMEA echo · `s` saved · `t` settings · `d` retry SD · `h` home
+· `r` toggle raw NMEA echo · `s` saved · `t` settings · `d` retry SD · `a`
+Attacks menu · `o` Drone Remote ID scan · `v` BLE Beacons scan · `h` home
 (also stops any running tool).
 
 Send `i` for a USB health report. It shows the board,
@@ -520,6 +546,8 @@ works without a card, and readable snapshots mirror to:
 | `auth_flood_log.csv` | Auth Flood alerts |
 | `advanced_watch.csv` | Combined beacon, downgrade, disconnect, CSA, EAPOL, association, RF and BLE-churn alerts |
 | `ap_doppelganger.csv` | Selected-AP beacon clock evidence and possible concurrent-transmitter alerts (ESP32-C5) |
+| `drone_remote_id.csv` | Drone Remote ID (ASTM F3411 BLE) decoded records |
+| `ble_beacons.csv` | iBeacon / Eddystone / Find My beacon records |
 
 The camera and BLE-spam watches are live-view only.
 

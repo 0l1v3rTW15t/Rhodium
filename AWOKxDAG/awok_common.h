@@ -24,6 +24,10 @@
 #include <esp_now.h>
 #include <esp_system.h>
 #include <esp_heap_caps.h>
+#include <mbedtls/platform.h>
+#include <mbedtls/ctr_drbg.h>
+#include <mbedtls/ecp.h>
+#include <mbedtls/bignum.h>
 #include "tool_memory.h"
 #include <nvs.h>
 #include <WebServer.h>
@@ -213,6 +217,117 @@ constexpr char kBleIntelCsvPath[] = "/awokxdag/ble_intel.csv";
 constexpr int kMaxBleIntel = kResultCapacity;
 constexpr int kBleIntelHitQueueSlots = AwokPins::kDualBand ? 32 : 16;
 constexpr uint32_t kBleIntelRedrawMs = 800;
+
+// BLE Spam tester: rotating proprietary-proximity advertisement payloads.
+// Authorized RF testing only; legacy advertising payloads stay within 31 B.
+constexpr uint32_t kBleAttackCycleMs = 90;
+constexpr uint32_t kBleAttackRedrawMs = 400;
+
+// Wi-Fi Advanced active tests: SAE commit flood, malformed EAPOL key frame,
+// association sleep flood, CSA beacon and Quiet-Time beacon.
+constexpr uint32_t kWifiAttackBurstMs = 40;
+constexpr uint32_t kWifiAttackRedrawMs = 400;
+constexpr int kWifiAttackFramesPerBurst = 2;
+
+// Drone Remote ID (BLE / ASTM F3411): passive Open Drone ID decoder.
+constexpr char kDroneIdCsvPath[] = "/awokxdag/drone_remote_id.csv";
+constexpr int kMaxDroneIds = kResultCapacity;
+constexpr int kDroneIdHitQueueSlots = AwokPins::kDualBand ? 16 : 8;
+constexpr uint32_t kDroneIdRedrawMs = 800;
+
+// BLE Beacons: iBeacon / Eddystone / Find My beacon analyzer (passive).
+constexpr char kBleBeaconCsvPath[] = "/awokxdag/ble_beacons.csv";
+constexpr int kMaxBleBeacons = kResultCapacity;
+constexpr int kBleBeaconHitQueueSlots = AwokPins::kDualBand ? 16 : 8;
+constexpr uint32_t kBleBeaconRedrawMs = 800;
+
+// Drone Remote ID (ASTM F3411) BLE hit/record/entry types.
+struct DroneIdHit {
+  char addr[18] = {0};
+  int8_t rssi = 0;
+  uint8_t len = 0;
+  uint8_t data[32] = {0};
+};
+
+struct DroneIdRecord {
+  char uasId[21] = {0};
+  char operatorId[21] = {0};
+  char description[24] = {0};
+  uint8_t idType = 0;
+  uint8_t uaType = 0;
+  uint8_t operationalStatus = 0;
+  uint8_t messageMask = 0;  // 1 basic, 2 location, 4 self-ID, 8 system, 16 op-ID
+  bool hasUasId = false;
+  bool hasOperatorId = false;
+  bool hasDescription = false;
+  bool hasLocation = false;
+  bool hasOperatorLocation = false;
+  uint16_t directionDeg = 0;
+  uint16_t locationTimestampDeciseconds = 0;
+  int32_t latitudeE7 = 0;
+  int32_t longitudeE7 = 0;
+  int32_t operatorLatitudeE7 = 0;
+  int32_t operatorLongitudeE7 = 0;
+  float altitudePressureM = 0;
+  float altitudeGeoM = 0;
+  float heightM = 0;
+  float horizontalSpeedMps = 0;
+  float verticalSpeedMps = 0;
+  bool heightIsAboveGround = false;
+};
+
+struct DroneIdEntry {
+  char addr[18] = {0};
+  char uasId[21] = {0};
+  char operatorId[21] = {0};
+  char description[24] = {0};
+  uint8_t idType = 0;
+  uint8_t uaType = 0;
+  uint8_t operationalStatus = 0;
+  uint8_t messageMask = 0;
+  bool hasUasId = false;
+  bool hasOperatorId = false;
+  bool hasDescription = false;
+  bool hasLocation = false;
+  bool hasOperatorLocation = false;
+  uint16_t directionDeg = 0;
+  int32_t latitudeE7 = 0;
+  int32_t longitudeE7 = 0;
+  int32_t operatorLatitudeE7 = 0;
+  int32_t operatorLongitudeE7 = 0;
+  float altitudePressureM = 0;
+  float altitudeGeoM = 0;
+  float heightM = 0;
+  float horizontalSpeedMps = 0;
+  float verticalSpeedMps = 0;
+  bool heightIsAboveGround = false;
+  int8_t rssi = 0;
+  uint32_t firstSeenMs = 0;
+  uint32_t lastSeenMs = 0;
+  uint32_t sightings = 0;
+  uint32_t lastTelemetryMs = 0;
+};
+
+// BLE Beacons (iBeacon / Eddystone / Find My) hit/entry types.
+struct BleBeaconHit {
+  char addr[18] = {0};
+  int8_t rssi = 0;
+  uint8_t source = 0;  // 0 = manufacturer data, 1 = service data (UUID stripped)
+  uint8_t len = 0;
+  uint8_t data[32] = {0};
+};
+
+struct BleBeaconEntry {
+  char addr[18] = {0};
+  uint8_t kind = 0;
+  char id[44] = {0};
+  char detail[48] = {0};
+  int8_t rssi = 0;
+  uint32_t firstSeenMs = 0;
+  uint32_t lastSeenMs = 0;
+  uint32_t sightings = 0;
+  uint32_t lastTelemetryMs = 0;
+};
 
 enum BleIntelEcosystem : uint8_t {
   kBleEcoUnknown = 0,
@@ -561,7 +676,11 @@ enum class View {
   kSpectrogram,
   kWifi6Intel,
   kDeauthForensics,
-  kApDoppelganger
+  kApDoppelganger,
+  kBleAttack,
+  kWifiAttack,
+  kDroneId,
+  kBleBeacon
 };
 
 // ---- Link Mode (ESP-NOW pairing of two AxD units) -----------------------
@@ -1054,6 +1173,44 @@ void stopApDoppelganger();
 void updateApDoppelganger();
 void drawApDoppelganger();
 void resetApDoppelganger();
+
+// Active-test modules added below (defined in their own tabs).
+extern int bleAttackMode;
+const char* bleAttackName(int mode);
+const char* bleAttackDetail(int mode);
+int bleAttackModeCount();
+void startBleAttackMode(int mode);
+void stopBleAttack();
+void updateBleAttack();
+void drawBleAttack();
+
+extern int wifiAttackMode;
+const char* wifiAttackName(int mode);
+const char* wifiAttackDetail(int mode);
+int wifiAttackModeCount();
+bool wifiAttackHasTarget();
+void startWifiAttackMode(int mode);
+void stopWifiAttack();
+void updateWifiAttack();
+void drawWifiAttack();
+
+extern int droneIdCount;
+void startDroneIdScan();
+void stopDroneId();
+void updateDroneId();
+void drawDroneId();
+bool exportDroneIdToSd();
+
+extern int bleBeaconCount;
+void startBleBeaconScan();
+void stopBleBeacon();
+void updateBleBeacon();
+void drawBleBeacon();
+bool exportBleBeaconToSd();
+
+void openAttacksMenu();
+void drawAttacksMenu();
+void handleAttacksTouch(int x, int y);
 
 extern int deauthForensicsPage;
 int deauthForensicsPageCount();

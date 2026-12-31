@@ -108,6 +108,8 @@ View auditReturnView = View::kWifi;
 int reconPage = 0;
 int reconResultPage = 0;  // shared page index for the live scanner result screens
 int reconCategory = -1;  // -1 = category picker; tools return to their category
+int attacksCategory = -1;  // -1 = attack group picker; tools return to their group
+int attacksPage = 0;
 int monitorPage = 0;
 int monitorCategory = -1;  // -1 group picker; preserve tool origin on return
 int homePage = 0;
@@ -145,6 +147,10 @@ bool spectrogramActive = false;    // RF spectrogram & waterfall analyzer (spect
 bool wifi6IntelActive = false;      // 802.11ax OFDMA & BSS Color intel (wifi6intel.ino)
 bool deauthForensicsActive = false; // targeted deauth & disassoc forensics (deauthforensics.ino)
 bool apDoppelgangerActive = false;  // focused passive AP identity watch (apdoppelganger.ino)
+bool bleAttackActive = false;       // BLE proximity spam tester (bleattack.ino)
+bool wifiAttackActive = false;      // Wi-Fi advanced active tests (wifiattacks.ino)
+bool droneIdActive = false;         // passive BLE Remote ID decoder (droneid.ino)
+bool bleBeaconActive = false;       // passive BLE beacon analyzer (blebeacon.ino)
 // SD export status for the new recon tabs (read by input.ino, which is
 // concatenated before those tabs, so the flags must live in the main sketch).
 bool lastAuditCsvOk = false;
@@ -155,6 +161,8 @@ bool lastBleIntelCsvOk = false;
 bool lastSpectrogramCsvOk = false;
 bool lastWifi6IntelCsvOk = false;
 bool lastDeauthForensicsCsvOk = false;
+bool lastDroneIdCsvOk = false;
+bool lastBleBeaconCsvOk = false;
 bool sdReady = false;
 bool lastSavedSdWriteOk = false;
 bool lastScanSdWriteOk = false;
@@ -1014,7 +1022,7 @@ void launchHomeTile(int index) {
   if (index < 0 || index >= kHomeTileCount) return;
   switch (kHomeTiles[index].action) {
     case kHomeRecon: reconCategory = -1; reconPage = 0; drawReconMenu(); break;
-    case kHomeAttacks: drawAttacksMenu(); break;
+    case kHomeAttacks: openAttacksMenu(); break;
     case kHomeMonitor: openMonitorMenu(); break;
     case kHomeGps: drawGps(); break;
     case kHomeFiles: openFilesManager(); break;
@@ -1813,7 +1821,7 @@ const char* const kReconCategories[] = {
     "Wi-Fi", "Bluetooth", "RF & Packets", "Field Tools", "Network Tools"};
 const char* const kReconCategoryDetails[] = {
     "Scan, audit, WPS, hidden, HE",
-    "BLE scan, trackers, intel",
+    "BLE scan, trackers, intel, beacons",
     "Channels, spectrum, capture",
     "Clients, cameras, harvest, RDF",
     "LAN hosts, ports, services"};
@@ -1838,6 +1846,8 @@ const ReconMenuItem kReconItems[] = {
     {"BLE Scan", "Discover BLE advertisers", 1},
     {"BLE Trackers", "Flag AirTags / Tile / SmartTag", 1},
     {"BLE Intel", "Decode vendor BLE payloads", 1},
+    {"Drone Remote ID", "Decode ASTM F3411 BLE frames", 1},
+    {"BLE Beacons", "iBeacon, Eddystone, Find My", 1},
     {"Channel Map", "2.4/5 GHz channel occupancy", 2},
     {"Spectrogram", "RF waterfall & duty cycle", 2},
     {"Packet Mon", "Promiscuous pcap capture", 2},
@@ -1919,6 +1929,10 @@ void launchReconItem(int index) {
     startTrackerScan();
   } else if (label == "BLE Intel") {
     startBleIntel();
+  } else if (label == "Drone Remote ID") {
+    startDroneIdScan();
+  } else if (label == "BLE Beacons") {
+    startBleBeaconScan();
   } else if (label == "Harvester") {
     startHarvester();
   } else if (label == "Probe Intel") {
@@ -2127,26 +2141,133 @@ void handleMonitorTouch(int x, int y) {
   }
 }
 
-// Attack tools as danger-red cards, matching the shared menu look. The four
-// entries fit one page, so the footer is a single Home button.
+// Attack tools grouped like Monitor: classic RF attacks, Wi-Fi advanced
+// active tests, and the BLE proximity spam tester. Cards use danger-red
+// outlines and share the Monitor menu's paging behaviour.
 const char* const kAttackLabels[] = {"Beacon Flood", "Evil Portal", "Evil Twin",
                                      "Probe Lure"};
 const char* const kAttackDetails[] = {
     "Flood fake AP beacons", "Captive-portal credential grab",
     "Clone the last-scanned AP", "Answer probes to lure clients"};
-constexpr int kAttackCount =
+constexpr int kAttackClassicCount =
     static_cast<int>(sizeof(kAttackLabels) / sizeof(kAttackLabels[0]));
+
+const char* const kAttackCategories[] = {"WI-FI CLASSIC", "WI-FI ADVANCED",
+                                         "BLE SPAM"};
+const char* const kAttackCategoryDetails[] = {
+    "4 classic RF attacks", "SAE, EAPOL, sleep, CSA, quiet",
+    "8 BLE proximity spam profiles"};
+constexpr int kAttackCategoryCount =
+    static_cast<int>(sizeof(kAttackCategories) / sizeof(kAttackCategories[0]));
+
+int attackCategoryCount(int category) {
+  switch (category) {
+    case 0: return kAttackClassicCount;
+    case 1: return wifiAttackModeCount();
+    case 2: return bleAttackModeCount();
+    default: return 0;
+  }
+}
+
+int attackVisibleCount() {
+  if (attacksCategory < 0) return kAttackCategoryCount;
+  return attackCategoryCount(attacksCategory);
+}
+
+int attackPageCount() {
+  return max(1, (attackVisibleCount() + kMenuPerPage - 1) / kMenuPerPage);
+}
+
+String attackItemLabel(int category, int position) {
+  if (category == 0) return String(kAttackLabels[position]);
+  if (category == 1) return String(wifiAttackName(position));
+  if (category == 2) return String(bleAttackName(position));
+  return "";
+}
+
+String attackItemDetail(int category, int position) {
+  if (category == 0) return String(kAttackDetails[position]);
+  if (category == 1) return String(wifiAttackDetail(position));
+  if (category == 2) return String(bleAttackDetail(position));
+  return "";
+}
+
+void launchAttackItem(int category, int position) {
+  if (category == 0) {
+    switch (position) {
+      case 0: startBeaconFlood(); break;
+      case 1: startEvilPortalPlain(); break;
+      case 2: startEvilTwin(); break;
+      case 3: startProbeLure(); break;
+    }
+  } else if (category == 1) {
+    startWifiAttackMode(position);
+  } else if (category == 2) {
+    startBleAttackMode(position);
+  }
+}
+
+void openAttacksMenu() { attacksCategory = -1; attacksPage = 0; drawAttacksMenu(); }
 
 void drawAttacksMenu() {
   currentView = View::kAttacks;
+  if (attacksCategory < -1 || attacksCategory >= kAttackCategoryCount)
+    attacksCategory = -1;
+  const int pages = attackPageCount();
+  attacksPage = max(0, min(attacksPage, pages - 1));
   display.fillScreen(kBackground);
-  drawHeader("ATTACK TOOLS", "active RF | authorized use only");
-  for (int row = 0; row < kAttackCount; ++row) {
-    drawMenuCard(kMenuFirstY + row * kMenuRowPitch, kAttackLabels[row],
-                 kAttackDetails[row], kBad);
+  drawHeader(attacksCategory < 0 ? "ATTACK TOOLS" : kAttackCategories[attacksCategory],
+             attacksCategory < 0
+                 ? "active RF | authorized use only"
+                 : "Attacks | " + String(attacksPage + 1) + "/" + String(pages));
+  for (int row = 0; row < kMenuPerPage; ++row) {
+    const int position = attacksPage * kMenuPerPage + row;
+    if (position >= attackVisibleCount()) break;
+    const int y = kMenuFirstY + row * kMenuRowPitch;
+    if (attacksCategory < 0) {
+      drawMenuCard(y, kAttackCategories[position], kAttackCategoryDetails[position],
+                   kBad);
+    } else {
+      drawMenuCard(y, attackItemLabel(attacksCategory, position),
+                   attackItemDetail(attacksCategory, position), kBad);
+    }
   }
-  drawConfirmBanner();
-  drawSmallButton(4, 280, 232, 36, "Home", kMuted);
+  if (attacksCategory < 0) {
+    drawSmallButton(4, 280, 232, 36, "Home", kMuted);
+  } else if (pages == 1) {
+    drawSmallButton(4, 280, 112, 36, "Groups", kMuted);
+    drawSmallButton(124, 280, 112, 36, "Home", kAccent);
+  } else {
+    drawSmallButton(4, 280, 72, 36, "Groups", kMuted);
+    if (attacksPage > 0) drawSmallButton(84, 280, 72, 36, "Prev", kAccent);
+    if (attacksPage + 1 < pages) drawSmallButton(164, 280, 72, 36, "Next", kAccent);
+  }
+}
+
+void handleAttacksTouch(int x, int y) {
+  for (int row = 0; row < kMenuPerPage; ++row) {
+    if (!gpsMenuHit(x, y, 8, kMenuFirstY + row * kMenuRowPitch, 224, kMenuCardHeight)) continue;
+    const int position = attacksPage * kMenuPerPage + row;
+    if (position >= attackVisibleCount()) return;
+    if (attacksCategory < 0) {
+      attacksCategory = position;
+      attacksPage = 0;
+      drawAttacksMenu();
+    } else {
+      launchAttackItem(attacksCategory, position);
+    }
+    return;
+  }
+  if (attacksCategory < 0) {
+    if (gpsMenuHit(x, y, 4, 280, 232, 36)) drawHome();
+  } else if (attackPageCount() == 1) {
+    if (gpsMenuHit(x, y, 4, 280, 112, 36)) openAttacksMenu();
+    else if (gpsMenuHit(x, y, 124, 280, 112, 36)) drawHome();
+  } else {
+    if (gpsMenuHit(x, y, 4, 280, 72, 36)) openAttacksMenu();
+    else if (gpsMenuHit(x, y, 84, 280, 72, 36) && attacksPage > 0) { --attacksPage; drawAttacksMenu(); }
+    else if (gpsMenuHit(x, y, 164, 280, 72, 36) && attacksPage + 1 < attackPageCount()) { ++attacksPage; drawAttacksMenu(); }
+  }
 }
 
 void sortWifi() {
@@ -2904,6 +3025,10 @@ void loop() {
   updateWifi6Intel();
   updateApDoppelganger();
   updateDeauthForensics();
+  updateBleAttack();
+  updateWifiAttack();
+  updateDroneId();
+  updateBleBeacon();
   updateLink();
 #ifdef AWOK_HEADLESS
   bridgeServiceCommand();  // run any phone command off the BLE host task

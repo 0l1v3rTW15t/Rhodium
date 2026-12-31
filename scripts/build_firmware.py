@@ -13,15 +13,14 @@ from firmware_build_info import ROOT, SKETCH_DIR, firmware_version, sha256_file,
 
 
 # Screen profiles trim unused BLE roles to reduce memory use. GATT audit keeps
-# Central enabled, while bridge profiles keep Peripheral and Broadcaster.
+# Central, Observer and Broadcaster enabled (peripheral is unused) so the BLE
+# spam tester can advertise; bridge profiles keep Peripheral and Broadcaster.
 DISABLE_CENTRAL = "-DCONFIG_BT_NIMBLE_ROLE_CENTRAL_DISABLED"
-DISABLE_SERVER = (
-    "-DCONFIG_BT_NIMBLE_ROLE_PERIPHERAL_DISABLED "
-    "-DCONFIG_BT_NIMBLE_ROLE_BROADCASTER_DISABLED"
-)
+DISABLE_PERIPHERAL = "-DCONFIG_BT_NIMBLE_ROLE_PERIPHERAL_DISABLED"
+DISABLE_BROADCASTER = "-DCONFIG_BT_NIMBLE_ROLE_BROADCASTER_DISABLED"
 NIMBLE_FLAGS = {
-    "observer": f"{DISABLE_CENTRAL} {DISABLE_SERVER}",
-    "gatt-audit": DISABLE_SERVER,
+    "observer": f"{DISABLE_CENTRAL} {DISABLE_PERIPHERAL} {DISABLE_BROADCASTER}",
+    "gatt-audit": DISABLE_PERIPHERAL,
     "bridge": DISABLE_CENTRAL,
 }
 LINKER_WRAP_FLAGS = (

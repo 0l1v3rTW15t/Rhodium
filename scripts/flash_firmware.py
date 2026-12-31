@@ -26,6 +26,7 @@ Examples:
 """
 import argparse
 import glob
+import os
 import shutil
 import subprocess
 import sys
@@ -36,12 +37,32 @@ from firmware_boards import BOARDS
 from firmware_build_info import ROOT, firmware_version, verified_image
 
 
+def arduino_data_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    env_data = os.environ.get("ARDUINO_DIRECTORIES_DATA")
+    if env_data:
+        dirs.append(Path(env_data))
+    try:
+        configured = subprocess.check_output(
+            ["arduino-cli", "config", "get", "directories.data"],
+            text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+        if configured:
+            dirs.append(Path(configured))
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return dirs
+
+
 def find_esptool() -> str:
     candidates = sorted(
         glob.glob(str(Path.home() /
                       ".arduino15/packages/esp32/tools/esptool_py/*/esptool")) +
         glob.glob(str(Path.home() /
                       "Library/Arduino15/packages/esp32/tools/esptool_py/*/esptool")))
+    for data_dir in arduino_data_dirs():
+        candidates += sorted(glob.glob(
+            str(data_dir / "packages/esp32/tools/esptool_py/*/esptool")))
     if candidates:
         return candidates[-1]  # newest installed
     esptool = shutil.which("esptool")
