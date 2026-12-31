@@ -3,31 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AxD Remote · AWOKxDAG Control</title>
+<title>Angler Remote · AWOK Dual C5 Control</title>
 <style>
   :root {
     color-scheme: dark;
-    --bg: #0a0d12;
-    --panel: #131822;
-    --panel-sub: #19202e;
-    --card: #151b26;
-    --line: #222c3c;
-    --line-active: #354660;
+    --bg: #060b18;
+    --panel: #101c33;
+    --panel-sub: #16243f;
+    --card: #0d1629;
+    --line: #22304a;
+    --line-active: #2e4468;
     --fg: #e6edf3;
-    --muted: #8b98a5;
-    --dim: #556272;
-    --accent: #388bfd;
-    --accent-glow: rgba(56,139,253,0.15);
-    --lime: #d8ff65;
-    --lime-dim: rgba(216,255,101,0.15);
-    --good: #3fb950;
-    --good-dim: rgba(63,185,80,0.15);
-    --bad: #f85149;
-    --bad-dim: rgba(248,81,73,0.15);
-    --warn: #e3b341;
-    --warn-dim: rgba(227,179,65,0.15);
-    --purple: #bc8cff;
-    --purple-dim: rgba(188,140,255,0.15);
+    --muted: #93a4b8;
+    --dim: #5b6b82;
+    --accent: #22d3ee;
+    --accent-glow: rgba(34,211,238,0.16);
+    --lime: #34d399;
+    --lime-dim: rgba(52,211,153,0.15);
+    --good: #34d399;
+    --good-dim: rgba(52,211,153,0.15);
+    --bad: #ff4d6d;
+    --bad-dim: rgba(255,77,109,0.18);
+    --warn: #fbbf24;
+    --warn-dim: rgba(251,191,36,0.15);
+    --purple: #b08cff;
+    --purple-dim: rgba(176,140,255,0.15);
     --radius: 12px;
     --radius-sm: 8px;
   }
@@ -54,17 +54,18 @@
   }
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand-logo {
-    width: 32px;
-    height: 32px;
-    background: linear-gradient(135deg, #2b394f 0%, #151c27 100%);
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #14324a 0%, #081322 100%);
     border: 1px solid var(--accent);
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 14px;
-    color: var(--lime);
+    font-size: 7px;
+    letter-spacing: .2px;
+    color: var(--accent);
     box-shadow: 0 0 12px var(--accent-glow);
   }
   h1 { font-size: 18px; margin: 0; letter-spacing: .5px; font-weight: 700; color: #fff; }
@@ -395,10 +396,10 @@
   <!-- Top Header -->
   <header>
     <div class="brand">
-      <div class="brand-logo">AxD</div>
+      <div class="brand-logo">ANGLER</div>
       <div>
-        <h1>AxD Remote</h1>
-        <div class="sub">AWOKxDAG BLE Control · Multi-Node Fleet &amp; Wardrive</div>
+        <h1>Angler Remote</h1>
+        <div class="sub">AWOK Dual C5 · BLE Control · Multi-Node Fleet &amp; Wardrive</div>
       </div>
     </div>
     <div class="row" style="gap:8px;">
@@ -547,6 +548,8 @@
           <button data-op="75" data-arg="2" class="stop">💥 Assoc Sleep</button>
           <button data-op="75" data-arg="3" class="stop">📡 CSA Beacon</button>
           <button data-op="75" data-arg="4" class="stop">🔇 Quiet Beacon</button>
+          <button data-op="75" data-arg="5" class="stop">📶 Probe Flood</button>
+          <button data-op="75" data-arg="6" class="stop">🔐 Auth Flood</button>
         </div>
         <div class="k" style="margin-top:8px;">AP Doppelgänger listens on the selected AP's channel. For one headless C5, choose Bridge Chip (Target) before scanning; live alerts appear in Terminal. Screen Chip alerts stay on its display, USB serial, or SD card when available. Wi-Fi Advanced tests (SAE Commit, Bad EAPOL, Assoc Sleep, CSA/Quiet Beacon) also target the selected AP and ignore the command on the headless bridge if no AP is selected there.</div>
 
@@ -744,6 +747,11 @@
         <button data-op="74" data-arg="5" class="stop">🐬 BLE Flipper</button>
         <button data-op="74" data-arg="6" class="stop">🔁 BLE Spam All</button>
         <button data-op="74" data-arg="7" class="stop">🏷 BLE FindMy Spoof</button>
+        <button data-op="76" data-arg="0" class="stop">🛰 RID Spoof (BLE)</button>
+        <button data-op="76" data-arg="1" class="stop">📍 iBeacon Broadcast</button>
+        <button data-op="76" data-arg="2" class="stop">🔗 Eddystone-URL</button>
+        <button data-op="76" data-arg="3" class="stop">🆔 Eddystone-UID</button>
+        <button data-op="76" data-arg="4" class="stop">📊 Eddystone-TLM</button>
       </div>
       <div class="k" style="margin-top:8px;">BLE Spam needs the Broadcaster role: use the Screen chip target (unavailable on the headless bridge). Stop everything with the Home / Idle button.</div>
     </div>
@@ -1277,12 +1285,12 @@ const TOOL_NAMES = {
   56: "Topology Map", 57: "BLE Intel", 58: "Spectrogram", 59: "Wi-Fi 6 Intel", 60: "Fleet Start", 61: "Fleet Join", 62: "Fleet Leave", 63: "Deauth Forensics",
   64: "File List", 65: "File Download", 66: "File Delete", 67: "File Abort",
   71: "AP Doppelgänger", 72: "Drone Remote ID", 73: "BLE Beacons",
-  74: "BLE Spam", 75: "Wi-Fi Advanced", 255: "Home / Idle"
+  74: "BLE Spam", 75: "Wi-Fi Advanced", 76: "BLE Spoof", 255: "Home / Idle"
 };
 // Status reports a View ID, while commands use opcodes.
 const STATUS_VIEW_NAMES = {
   58: "AP Doppelgänger", 59: "BLE Spam", 60: "Wi-Fi Advanced",
-  61: "Drone Remote ID", 62: "BLE Beacons"
+  61: "Drone Remote ID", 62: "BLE Beacons", 63: "BLE Spoof"
 };
 
 const $ = (id) => document.getElementById(id);
@@ -3427,7 +3435,7 @@ async function addEsp(){
   try {
     log("requesting device…");
     const device = await navigator.bluetooth.requestDevice({
-      filters:[{ services:[SVC] }, { namePrefix:"AxD" }],
+      filters:[{ services:[SVC] }, { namePrefix:"Angler" }, { namePrefix:"AxD" }],
       optionalServices:[SVC]
     });
     let c = conns.find(x => x.id === device.id);
@@ -3436,7 +3444,7 @@ async function addEsp(){
       setActive(c.id); updateEnabled(); renderConns();
       log(c.name + " already added; now active"); return;
     }
-    c = { id: device.id, num: ++connCounter, device, name: (device.name||"AxD") + " #" + (connCounter),
+    c = { id: device.id, num: ++connCounter, device, name: (device.name||"Angler") + " #" + (connCounter),
           cmdCh:null, statusCh:null, resultsCh:null, connected:false,
           nets:new Map(), selIndex:null, statuses:[{},{}] };
     device.addEventListener("gattserverdisconnected", () => onDisc(c));
@@ -3553,7 +3561,7 @@ updateEnabled(); renderConns(); renderStats(); initTopoCanvas();
 async function downloadWardriveCsv(){
   if (!wardriveRows.length){ log("no wardrive rows yet"); return; }
   const header =
-    "WigleWifi-1.6,appRelease=AxD,model=ESP32,release=1.7.9,device=AxD,display=none,board=AxD Bridge,brand=AxD\n" +
+    "WigleWifi-1.6,appRelease=Angler,model=ESP32,release=2.0.0,device=Angler,display=none,board=Angler Bridge,brand=Angler\n" +
     "MAC,SSID,AuthMode,FirstSeen,Channel,Frequency,RSSI,CurrentLatitude,CurrentLongitude,AltitudeMeters,AccuracyMeters,RCOIs,MfgrId,Type\n";
   const text = header + wardriveRows.join("\n") + "\n";
   const fname = "wardrive-" + Date.now() + ".csv";

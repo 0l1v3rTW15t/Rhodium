@@ -3,22 +3,32 @@
 All notable changes to AxD are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-31
 
 ### Added
 
 - Merge active and passive features from ESP32Marauder and HaleHound-CYD into
   the AxD base: a grouped Attacks menu with **Wi-Fi Advanced** active tests
-  (SAE Commit Flood, Bad Msg EAPOL, Assoc Sleep, CSA Beacon, Quiet Beacon), a
-  **BLE Spam** proximity-advertiser tester (8 profiles), and two passive Recon
+  (SAE Commit Flood, Bad Msg EAPOL, Assoc Sleep, CSA Beacon, Quiet Beacon,
+  Probe Flood, Auth Flood), a **BLE Spam** proximity-advertiser tester
+  (8 profiles), a **Broadcast** category with BLE Spoof broadcasters
+  (ASTM F3411 Remote ID, iBeacon, Eddystone-URL/UID/TLM), and two passive Recon
   tools under Bluetooth: **Drone Remote ID** (ASTM F3411 BLE) and **BLE Beacons**
   (iBeacon / Eddystone / Find My), each with `$`-prefixed serial telemetry and
   SD CSV export (`drone_remote_id.csv`, `ble_beacons.csv`). Serial shortcuts `a`,
   `o`, `v` open the Attacks menu, Drone Remote ID and BLE Beacons; the NimBLE
   `gatt-audit` build profile now keeps the Broadcaster role enabled so BLE spam
-  can advertise. Bridge opcodes 72–75 and Web Bluetooth control-page buttons
-  expose the new tools, with `$DRONEID` / `$BLEBEACON` telemetry logged in the
-  Terminal tab.
+  and BLE spoof can advertise. Bridge opcodes 72–76 and Web Bluetooth control-page
+  buttons expose the new tools, with `$DRONEID` / `$BLEBEACON` telemetry logged
+  in the Terminal tab.
+
+### Changed
+
+- Rebranded the firmware as **ANGLER** v2.0.0 with a new abyssal theme
+  (deep-navy canvas, slate panels, aqua accent), new Touch and Mini boot splash
+  art generated from `scripts/gen_brand_art.py`, new website/control-page
+  palette and brand logo/favicons, BLE bridge name `Angler-Bridge`, and
+  WiGLE `appRelease=Angler` metadata.
 
 ## [1.7.9] - 2026-12-01
 
@@ -1260,7 +1270,8 @@ All notable changes to AxD are documented here. This project follows
 - Touchscreen UI, SD capture manager, status screens, serial controls, build
   workflow, and recovery documentation.
 
-[Unreleased]: https://github.com/dagnazty/awokxdag/compare/v1.7.9...HEAD
+[Unreleased]: https://github.com/0l1v3rTW15t/awokxdag/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/0l1v3rTW15t/awokxdag/compare/v1.7.9...v2.0.0
 [1.7.9]: https://github.com/dagnazty/awokxdag/compare/v1.7.8...v1.7.9
 [1.7.8]: https://github.com/dagnazty/awokxdag/compare/v1.7.7...v1.7.8
 [1.7.7]: https://github.com/dagnazty/awokxdag/compare/v1.7.6...v1.7.7

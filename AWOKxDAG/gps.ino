@@ -522,8 +522,8 @@ bool openWardriveCsv() {
   char header[512];
   const int headerLength = snprintf(
       header, sizeof(header),
-      "WigleWifi-1.6,appRelease=AxD,model=%s,release=%s,device=AxD,"
-      "display=ILI9341,board=%s,brand=AxD\r\n"
+      "WigleWifi-1.6,appRelease=Angler,model=%s,release=%s,device=Angler,"
+      "display=ILI9341,board=%s,brand=Angler\r\n"
       "MAC,SSID,AuthMode,FirstSeen,Channel,Frequency,RSSI,CurrentLatitude,"
       "CurrentLongitude,AltitudeMeters,AccuracyMeters,RCOIs,MfgrId,Type\r\n",
       AwokPins::kChipLabel, kVersion, AwokPins::kBoardLabel);

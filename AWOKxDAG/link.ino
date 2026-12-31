@@ -1355,6 +1355,7 @@ void linkDispatchCommand(uint8_t op, uint8_t arg) {
     case kAxdCmdBleBeacons: startBleBeaconScan(); break;
     case kAxdCmdBleAttack: startBleAttackMode(arg); break;
     case kAxdCmdWifiAttack: startWifiAttackMode(arg); break;
+    case kAxdCmdBleSpoof: startBleSpoofMode(arg); break;
     case kAxdCmdTopology: startTopologyMap(); break;
     // Fleet control (phone or on-device buttons)
     case kAxdCmdFleetStart: fleetStartWardrive(); break;

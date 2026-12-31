@@ -148,6 +148,7 @@ bool wifi6IntelActive = false;      // 802.11ax OFDMA & BSS Color intel (wifi6in
 bool deauthForensicsActive = false; // targeted deauth & disassoc forensics (deauthforensics.ino)
 bool apDoppelgangerActive = false;  // focused passive AP identity watch (apdoppelganger.ino)
 bool bleAttackActive = false;       // BLE proximity spam tester (bleattack.ino)
+bool bleSpoofActive = false;        // BLE beacon / Remote ID broadcaster (blespoof.ino)
 bool wifiAttackActive = false;      // Wi-Fi advanced active tests (wifiattacks.ino)
 bool droneIdActive = false;         // passive BLE Remote ID decoder (droneid.ino)
 bool bleBeaconActive = false;       // passive BLE beacon analyzer (blebeacon.ino)
@@ -944,16 +945,15 @@ int reconResultFooterHit(int x, int count, bool hasAction) {
 
 void drawAboutPage() {
   display.fillScreen(kBackground);
-  drawHeader("ABOUT", "AxD");
+  drawHeader("ABOUT", kProductName);
   display.setTextSize(2);
   display.setTextColor(kAccent, kBackground);
   display.setCursor(scaleX(6), scaleY(52));
-  display.print("AxD");
+  display.print(kProductName);
   display.setTextSize(1);
   display.setTextColor(ILI9341_WHITE, kBackground);
   display.setCursor(scaleX(6), scaleY(80));
-  display.print(AwokPins::kDualBand ? "Dual-band Wi-Fi/BLE pentest toolkit"
-                                  : "2.4 GHz Wi-Fi/BLE pentest toolkit");
+  display.print(kTagline);
   display.setCursor(scaleX(6), scaleY(92));
   display.print(AwokPins::kBoardLabel);
 
@@ -969,7 +969,7 @@ void drawAboutPage() {
   display.print(kVersion);
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(144));
-  display.print(AwokPins::kBoardLabel);
+  display.print(kUpstreamCredit);
   display.setCursor(scaleX(6), scaleY(158));
   display.print("Storage: microSD at /awokxdag");
 
@@ -1051,7 +1051,7 @@ void drawHome() {
   display.fillScreen(kBackground);
   String detail = sdReady ? "SD ready" : "SD missing";
   detail += " | " + String(homePage + 1) + "/" + String(pages);
-  drawHeader("AxD", detail);
+  drawHeader(kProductName, detail);
   const int start = homePage * kHomeTilesPerPage;
   const int rows = min(kHomeTilesPerPage, kHomeTileCount - start);
   for (int row = 0; row < rows; ++row) {
@@ -2153,10 +2153,10 @@ constexpr int kAttackClassicCount =
     static_cast<int>(sizeof(kAttackLabels) / sizeof(kAttackLabels[0]));
 
 const char* const kAttackCategories[] = {"WI-FI CLASSIC", "WI-FI ADVANCED",
-                                         "BLE SPAM"};
+                                         "BLE SPAM", "BROADCAST"};
 const char* const kAttackCategoryDetails[] = {
-    "4 classic RF attacks", "SAE, EAPOL, sleep, CSA, quiet",
-    "8 BLE proximity spam profiles"};
+    "4 classic RF attacks", "7 Wi-Fi frame injectors",
+    "8 BLE proximity spam profiles", "5 beacon / RID broadcasters"};
 constexpr int kAttackCategoryCount =
     static_cast<int>(sizeof(kAttackCategories) / sizeof(kAttackCategories[0]));
 
@@ -2165,6 +2165,7 @@ int attackCategoryCount(int category) {
     case 0: return kAttackClassicCount;
     case 1: return wifiAttackModeCount();
     case 2: return bleAttackModeCount();
+    case 3: return bleSpoofModeCount();
     default: return 0;
   }
 }
@@ -2182,6 +2183,7 @@ String attackItemLabel(int category, int position) {
   if (category == 0) return String(kAttackLabels[position]);
   if (category == 1) return String(wifiAttackName(position));
   if (category == 2) return String(bleAttackName(position));
+  if (category == 3) return String(bleSpoofName(position));
   return "";
 }
 
@@ -2189,6 +2191,7 @@ String attackItemDetail(int category, int position) {
   if (category == 0) return String(kAttackDetails[position]);
   if (category == 1) return String(wifiAttackDetail(position));
   if (category == 2) return String(bleAttackDetail(position));
+  if (category == 3) return String(bleSpoofDetail(position));
   return "";
 }
 
@@ -2204,6 +2207,8 @@ void launchAttackItem(int category, int position) {
     startWifiAttackMode(position);
   } else if (category == 2) {
     startBleAttackMode(position);
+  } else if (category == 3) {
+    startBleSpoofMode(position);
   }
 }
 
@@ -2887,10 +2892,10 @@ void setup() {
   Serial.begin(115200);
   delay(200);
   Serial.println();
-  Serial.println("AxD starting");
+  Serial.println("ANGLER starting");
   Serial.println(AwokPins::kBoardLabel);
   const esp_reset_reason_t reset = esp_reset_reason();
-  Serial.printf("[firmware] AxD %s build=%s; reset=%s (%d)\n", kVersion,
+  Serial.printf("[firmware] ANGLER %s build=%s; reset=%s (%d)\n", kVersion,
                 kBuildId, resetReasonLabel(reset), static_cast<int>(reset));
   Serial.printf("[board] %s, %s, result capacity=%d\n", AwokPins::kChipLabel,
                 AwokPins::kDualBand ? "2.4/5 GHz" : "2.4 GHz", kResultCapacity);
@@ -2898,7 +2903,8 @@ void setup() {
   Serial.println(
       "Commands: w=Wi-Fi, c=channels, b=BLE, p=clients, k=packet mon, "
       "m=deauth watch, g=gps, n=link, u=GPS baud, r=raw NMEA, "
-      "s=saved, t=settings, d=SD retry, i=USB health, h=home");
+      "s=saved, t=settings, d=SD retry, a=attacks, o=drone ID, "
+      "v=BLE beacons, i=USB health, h=home");
   initializeDisplayAndTouch();
   logMemory("after display init");
   loadDeviceSettings();
@@ -3026,6 +3032,7 @@ void loop() {
   updateApDoppelganger();
   updateDeauthForensics();
   updateBleAttack();
+  updateBleSpoof();
   updateWifiAttack();
   updateDroneId();
   updateBleBeacon();

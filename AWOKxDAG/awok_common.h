@@ -164,14 +164,17 @@ constexpr uint8_t kDeauthHopChannels[] = {
 constexpr int kDeauthHopChannelCount =
     static_cast<int>(sizeof(kDeauthHopChannels) / sizeof(kDeauthHopChannels[0]));
 constexpr int kMaxDeauthTargets = 8;
-constexpr char kVersion[] = "1.7.9";
+constexpr char kVersion[] = "2.0.0";
 #ifndef AWOK_BUILD_ID
 #define AWOK_BUILD_ID manual
 #endif
 #define AWOK_BUILD_ID_STRINGIFY(value) #value
 #define AWOK_BUILD_ID_STRING(value) AWOK_BUILD_ID_STRINGIFY(value)
 constexpr char kBuildId[] = AWOK_BUILD_ID_STRING(AWOK_BUILD_ID);
-constexpr char kAuthor[] = "dag nazty";
+constexpr char kProductName[] = "ANGLER";
+constexpr char kTagline[] = "Dual-band Wi-Fi / BLE security toolkit";
+constexpr char kAuthor[] = "0l1v3rTW15t";
+constexpr char kUpstreamCredit[] = "AxD base by dag nazty";
 constexpr uint32_t kHandshakeRedrawMs = 500;
 constexpr uint32_t kHandshakePulseMs = 2000;
 constexpr int kCaptureSlotBytes = 256;
@@ -222,6 +225,10 @@ constexpr uint32_t kBleIntelRedrawMs = 800;
 // Authorized RF testing only; legacy advertising payloads stay within 31 B.
 constexpr uint32_t kBleAttackCycleMs = 90;
 constexpr uint32_t kBleAttackRedrawMs = 400;
+
+// BLE Spoof: active iBeacon / Eddystone / Remote ID broadcasters.
+constexpr uint32_t kBleSpoofCycleMs = 120;
+constexpr uint32_t kBleSpoofRedrawMs = 400;
 
 // Wi-Fi Advanced active tests: SAE commit flood, malformed EAPOL key frame,
 // association sleep flood, CSA beacon and Quiet-Time beacon.
@@ -598,14 +605,16 @@ struct AdvancedBleFingerprint {
   bool alerted = false;
 };
 
-constexpr uint16_t kBackground = ILI9341_BLACK;
+// Angler "abyssal" palette: deep navy canvas, slate panels, bioluminescent
+// aqua accent, mint good, amber warn, coral-crimson danger.
+constexpr uint16_t kBackground = 0x0043;  // #060B18
 constexpr uint16_t kForeground = ILI9341_WHITE;
-constexpr uint16_t kPanel = 0x1082;
-constexpr uint16_t kAccent = ILI9341_CYAN;
-constexpr uint16_t kMuted = 0x7BEF;
-constexpr uint16_t kGood = ILI9341_GREEN;
-constexpr uint16_t kWarn = ILI9341_YELLOW;
-constexpr uint16_t kBad = ILI9341_RED;
+constexpr uint16_t kPanel = 0x10E6;       // #101C33
+constexpr uint16_t kAccent = 0x269D;      // #22D3EE
+constexpr uint16_t kMuted = 0x9537;       // #93A4B8
+constexpr uint16_t kGood = 0x3693;        // #34D399
+constexpr uint16_t kWarn = 0xFDE4;        // #FBBF24
+constexpr uint16_t kBad = 0xFA6D;         // #FF4D6D
 
 static inline uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
   return static_cast<uint16_t>(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3));
@@ -680,7 +689,8 @@ enum class View {
   kBleAttack,
   kWifiAttack,
   kDroneId,
-  kBleBeacon
+  kBleBeacon,
+  kBleSpoof
 };
 
 // ---- Link Mode (ESP-NOW pairing of two AxD units) -----------------------
@@ -1102,6 +1112,7 @@ struct GattAuditRow {
 // Declarations so feature tabs can use the short forms. Definitions that take
 // default arguments omit those defaults in the .ino body.
 void copyMac(uint8_t* dest, const volatile uint8_t* src);
+extern TinyGPSPlus gps;
 String macToString(const uint8_t* mac);
 String macToString(const volatile uint8_t* mac);
 String bytesToHex(const std::string& data, size_t maximumBytes = 16);
@@ -1207,6 +1218,15 @@ void stopBleBeacon();
 void updateBleBeacon();
 void drawBleBeacon();
 bool exportBleBeaconToSd();
+
+extern int bleSpoofMode;
+const char* bleSpoofName(int mode);
+const char* bleSpoofDetail(int mode);
+int bleSpoofModeCount();
+void startBleSpoofMode(int mode);
+void stopBleSpoof();
+void updateBleSpoof();
+void drawBleSpoof();
 
 void openAttacksMenu();
 void drawAttacksMenu();

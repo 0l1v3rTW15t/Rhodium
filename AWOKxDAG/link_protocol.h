@@ -396,6 +396,7 @@ enum AxdCommand : uint8_t {
   kAxdCmdDroneId = 72,        // passive ASTM F3411 BLE Remote ID scanner
   kAxdCmdBleBeacons = 73,     // passive iBeacon / Eddystone / Find My analyzer
   kAxdCmdBleAttack = 74,      // BLE proximity spam tester; arg = profile (0..7)
-  kAxdCmdWifiAttack = 75,     // Wi-Fi advanced active test; arg = mode (0..4)
+  kAxdCmdWifiAttack = 75,     // Wi-Fi advanced active test; arg = mode (0..6)
+  kAxdCmdBleSpoof = 76,       // BLE beacon / Remote ID broadcaster; arg = mode (0..4)
   kAxdCmdStopHome = 255,
 };

@@ -146,7 +146,7 @@ void drawStatus() {
 
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(y));
-  display.print(String("Firmware: AxD (") + AwokPins::kChipLabel + ")");
+  display.print(String("Firmware: ANGLER (") + AwokPins::kChipLabel + ")");
 
   drawThreeButtonFooter("Home", "Settings", "Files");
 }

@@ -615,6 +615,20 @@ void dispatchTouch(int x, int y) {
     }
     return;
   }
+  if (currentView == View::kBleSpoof) {
+    if (x < kDesignWidth / 2) {
+      stopBleSpoof();
+      drawAttacksMenu();
+    } else if (!AWOK_BLE_SPOOF_SUPPORTED) {
+      drawHome();
+    } else if (bleSpoofActive) {
+      stopBleSpoof();
+      drawBleSpoof();
+    } else {
+      startBleSpoofMode(bleSpoofMode);
+    }
+    return;
+  }
   if (currentView == View::kWifiAttack) {
     if (x < kDesignWidth / 2) {
       stopWifiAttack();
@@ -911,6 +925,7 @@ bool toolBlocksSerialShortcuts() {
          beaconWatchActive || authFloodActive || advancedWatchActive ||
          wifi6IntelActive || deauthForensicsActive || apDoppelgangerActive ||
          bleAttackActive || wifiAttackActive || droneIdActive || bleBeaconActive ||
+         bleSpoofActive ||
          locatorActive || fleetHuntActive || topologyActive || linkWardriveActive ||
          linkState == kLinkDiscovering || linkState == kLinkAwaitConfirm;
 }
@@ -948,6 +963,7 @@ bool stopActiveTools() {
   if (deauthForensicsActive) stopDeauthForensics();
   if (apDoppelgangerActive) stopApDoppelganger();
   if (bleAttackActive) stopBleAttack();
+  if (bleSpoofActive) stopBleSpoof();
   if (wifiAttackActive) stopWifiAttack();
   if (droneIdActive) stopDroneId();
   if (bleBeaconActive) stopBleBeacon();

@@ -258,7 +258,7 @@ class BridgeServerCallbacks : public NimBLEServerCallbacks {
 };
 
 void bridgeBleBegin() {
-  if (!NimBLEDevice::isInitialized()) NimBLEDevice::init("AxD-Bridge");
+  if (!NimBLEDevice::isInitialized()) NimBLEDevice::init("Angler-Bridge");
   NimBLEDevice::setPower(3);
   NimBLEDevice::setMTU(247);  // fewer fragments -> faster result/CSV streaming
   NimBLEServer* server = NimBLEDevice::createServer();
@@ -279,9 +279,9 @@ void bridgeBleBegin() {
   // in the scan response so Web Bluetooth can discover both.
   adv->enableScanResponse(true);
   adv->addServiceUUID(svc->getUUID());
-  adv->setName("AxD-Bridge");
+  adv->setName("Angler-Bridge");
   adv->start();
-  Serial.println("[bridge] BLE GATT server up ('AxD-Bridge')");
+  Serial.println("[bridge] BLE GATT server up ('Angler-Bridge')");
 }
 
 #endif  // AWOK_HEADLESS

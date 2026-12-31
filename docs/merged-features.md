@@ -8,7 +8,8 @@ AxD style. Active tests are for authorized RF testing only.
 ## Attacks menu
 
 The **Attacks** home tile now opens a grouped picker (same card/paging layout as
-Monitor): **Wi-Fi Classic**, **Wi-Fi Advanced**, and **BLE Spam**. Every active
+Monitor): **Wi-Fi Classic**, **Wi-Fi Advanced**, **BLE Spam**, and
+**Broadcast**. Every active
 test passes through the Active Confirm gate when enabled in Settings and records
 start/stop entries in the firmware audit log.
 
@@ -30,6 +31,8 @@ screen). Bursts run every `kWifiAttackBurstMs` (40 ms) on the target channel via
 | Assoc Sleep | Association Requests with the Power Management bit set (`FC 0x1000`), random station MAC per frame, target SSID and a standard IE set (rates, power capability, channels, RSN, operating classes, vendor). |
 | CSA Beacon | Spoofed beacons from the target BSSID carrying a Channel Switch Announcement IE (tag 37) pointing at a different channel in the same band. |
 | Quiet Beacon | Spoofed beacons from the target BSSID carrying a Quiet IE (tag 40) with country, power-constraint, TIM, and extended-rates context. |
+| Probe Flood | Directed Probe Requests (`FC 0x40`) for the target SSID from a fresh random local station MAC per frame, broadcast to all APs on the target channel. |
+| Auth Flood | Open-system Authentication Requests (`FC 0xB0`, algorithm 0, transaction 1) to the target BSSID from a fresh random local station MAC per frame, stressing the AP's client/state table. |
 
 SAE crypto (mbedtls CTR-DRBG / ECP P-256) is initialized at start and freed at
 stop. The screen shows IDLE/TRANSMITTING, target details, frames sent, failures,
@@ -49,6 +52,24 @@ the Peripheral role so Broadcaster stays available; the `observer` profile
 disables it and shows a "not available on this build" screen, and the headless
 bridge always reports it unavailable because its BLE radio hosts the phone GATT
 link.
+
+### BLE Spoof / Broadcast (`blespoof.ino`)
+
+Legacy BLE broadcaster with 5 profiles:
+- **RID Spoof (BLE)** — ASTM F3411 Open Drone ID service data (UUID `0xFFFA`,
+  app code `0x0D`) rotating Basic ID, Location/Vector, Self-ID, System, and
+  Operator ID messages so the on-device Drone Remote ID scanner sees a complete
+  test aircraft.
+- **iBeacon Broadcast** — Apple iBeacon manufacturer data (`0x004C`, type
+  `0x02 0x15`).
+- **Eddystone-URL** — `https://example.com`.
+- **Eddystone-UID** — fixed namespace / instance.
+- **Eddystone-TLM** — battery / temperature / advertisement counters.
+
+Broadcasts a ≤ 31-byte legacy advertisement with a stable random static address
+every `kBleSpoofCycleMs` (120 ms). Performs the same Broadcaster-role gating as
+BLE Spam (unavailable on `observer` and headless bridge builds) and passes
+through the Active Confirm gate with audit-log entries.
 
 ## Recon > Bluetooth additions
 
@@ -111,11 +132,12 @@ tools through bridge opcodes, matching the existing `kAxdCmd*` dispatch in
 | 72 | `kAxdCmdDroneId` | 0 | Start passive Drone Remote ID on the target chip |
 | 73 | `kAxdCmdBleBeacons` | 0 | Start passive BLE Beacons on the target chip |
 | 74 | `kAxdCmdBleAttack` | 0–7 | BLE Spam profile (Sour Apple … FindMy Spoof); needs Broadcaster (Screen chip) |
-| 75 | `kAxdCmdWifiAttack` | 0–4 | Wi-Fi Advanced mode (SAE Commit, Bad EAPOL, Assoc Sleep, CSA, Quiet); needs a selected AP on the target chip |
+| 75 | `kAxdCmdWifiAttack` | 0–6 | Wi-Fi Advanced mode (SAE Commit, Bad EAPOL, Assoc Sleep, CSA, Quiet, Probe Flood, Auth Flood); needs a selected AP on the target chip |
+| 76 | `kAxdCmdBleSpoof` | 0–4 | BLE Spoof broadcaster (RID Spoof, iBeacon, Eddystone-URL/UID/TLM); needs Broadcaster (Screen chip) |
 
 `kAxdCmdStopHome` (255) stops any of them through `stopActiveTools()`. The
 control page adds command buttons (including per-mode `data-arg` buttons), lists
-status views 59–62 by name, and logs `$DRONEID` / `$BLEBEACON` telemetry lines
+status views 59–63 by name, and logs `$DRONEID` / `$BLEBEACON` telemetry lines
 (source 12 / 13) in the Terminal tab.
 
 ## Build profiles

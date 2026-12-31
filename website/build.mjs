@@ -6,7 +6,7 @@ import GithubSlugger from 'github-slugger';
 import sanitizeHtml from 'sanitize-html';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const repository = 'https://github.com/dagnazty/awokxdag';
+const repository = 'https://github.com/0l1v3rTW15t/awokxdag';
 export const escape = (value) => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain = (text) => text.replace(/<[^>]*>/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
 export function outputPath(source) {

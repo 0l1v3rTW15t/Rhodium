@@ -10,7 +10,7 @@ Also writes an upscaled PNG preview so the 1-bit result can be eyeballed before
 it is committed.
 
 Usage:
-  python3 scripts/gen_mini_boot.py [--threshold N] [--out HEADER] [--preview PNG]
+  python3 scripts/gen_mini_boot.py [--threshold N] [--src PNG] [--out HEADER] [--preview PNG]
 """
 import argparse
 from pathlib import Path
@@ -21,8 +21,8 @@ SRC = ROOT / "assets" / "boot_screen_source.png"
 FIT_W, FIT_H = 96, 128  # logo box; centered on the 128x128 panel by the firmware
 
 
-def build(threshold: int):
-    img = Image.open(SRC).convert("L").resize((FIT_W, FIT_H), Image.LANCZOS)
+def build(threshold: int, src: Path = SRC):
+    img = Image.open(src).convert("L").resize((FIT_W, FIT_H), Image.LANCZOS)
     # Lit (white) logo pixels become set bits.
     bits = img.point(lambda p: 255 if p >= threshold else 0, mode="1")
     return bits
@@ -66,10 +66,11 @@ def write_preview(bits: Image.Image, path: str, scale: int = 3):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--threshold", type=int, default=96)
+    ap.add_argument("--src", default=str(SRC))
     ap.add_argument("--out", default=str(ROOT / "AWOKxDAG" / "mini_boot_screen_data.h"))
     ap.add_argument("--preview", default="")
     args = ap.parse_args()
-    bits = build(args.threshold)
+    bits = build(args.threshold, Path(args.src))
     write_header(to_xbm_bytes(bits), args.out)
     if args.preview:
         write_preview(bits, args.preview)

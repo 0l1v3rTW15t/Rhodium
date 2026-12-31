@@ -53,19 +53,24 @@ test('Marauder/HaleHound merge tools are exposed over bridge opcodes and telemet
   assert.match(firmware, /kAxdCmdBleBeacons = 73/);
   assert.match(firmware, /kAxdCmdBleAttack = 74/);
   assert.match(firmware, /kAxdCmdWifiAttack = 75/);
+  assert.match(firmware, /kAxdCmdBleSpoof = 76/);
   assert.match(html, /72:\s*"Drone Remote ID"/);
   assert.match(html, /73:\s*"BLE Beacons"/);
   assert.match(html, /74:\s*"BLE Spam"/);
   assert.match(html, /75:\s*"Wi-Fi Advanced"/);
+  assert.match(html, /76:\s*"BLE Spoof"/);
   assert.match(html, /59:\s*"BLE Spam"/);
   assert.match(html, /60:\s*"Wi-Fi Advanced"/);
   assert.match(html, /61:\s*"Drone Remote ID"/);
   assert.match(html, /62:\s*"BLE Beacons"/);
+  assert.match(html, /63:\s*"BLE Spoof"/);
   assert.match(html, /const TARGET_OPS = \[[^\]]*75[^\]]*\]/);
   assert.match(html, /data-op="72"/);
   assert.match(html, /data-op="73"/);
   assert.match(html, /data-op="74" data-arg="7"/);
   assert.match(html, /data-op="75" data-arg="4"/);
+  assert.match(html, /data-op="75" data-arg="6"/);
+  assert.match(html, /data-op="76" data-arg="4"/);
   assert.match(html, /sendOp\(Number\(b\.dataset\.op\), Number\(b\.dataset\.arg \|\| 0\)\)/);
   assert.match(html, /querySelectorAll\('#cmds-target button\[data-op="'\+op\+'"\]'\)/);
 
@@ -89,7 +94,7 @@ test('Remote wardrive export stays aligned with firmware WiGLE 1.6 rows', async 
   const firmware = await readFile(new URL('../AWOKxDAG/awok_common.h', import.meta.url), 'utf8');
   const version = firmware.match(/kVersion\[\]\s*=\s*"([^\"]+)"/)?.[1];
   assert.ok(version, 'firmware version is defined');
-  assert.ok(html.includes(`WigleWifi-1.6,appRelease=AxD,model=ESP32,release=${version}`));
+  assert.ok(html.includes(`WigleWifi-1.6,appRelease=Angler,model=ESP32,release=${version}`));
   assert.match(html, /MAC,SSID,AuthMode,FirstSeen,Channel,Frequency,RSSI,CurrentLatitude,CurrentLongitude,AltitudeMeters,AccuracyMeters,RCOIs,MfgrId,Type/);
   assert.doesNotMatch(html, /WigleWifi_1\.4/);
   // Fleet Hunter support
@@ -181,7 +186,7 @@ test('Changing only source Markdown updates pages, release summary and navigatio
     assert.match(await readFile(path.join(out,'changelog.html'),'utf8'),/CHANGELOG v1.0.0/);
     assert.match(await readFile(path.join(out,'docs/link-mode.html'),'utf8'),/DOCS v1.0.0/);
     assert.doesNotMatch(html,/release-version">vUnreleased/);
-    assert.match(html,/href="https:\/\/espterminator.com\/"/);
+    assert.doesNotMatch(html,/espterminator/);
     assert.match(await readFile(path.join(out,'docs/link-mode.html'),'utf8'),/href="..\/index.html#features"/);
     await writeFile(path.join(root,'README.md'),'# AWOKxDAG\n\nUpdated description.\n\n- **Version:** 2.0.0\n\n## New section\n\nNew source content.');
     await writeFile(path.join(root,'CHANGELOG.md'),'# Changelog\n\n## [Unreleased]\n\nFuture feature.\n\n## [2.0.0] - 2026-02-01\n\nNew release.');
