@@ -8,8 +8,7 @@
                        />( ~}+      -v*ou" I) I,                       ` : i, .xhMj;      ,!: !,<
                        ll: u;_ ,     {rfk#mI [l   ]x,              '1[   ,) ^mWaz[<     " , -  ',      ^
               {fx/] I`  _`^x!  :     ,j_[nWqj^ .:_[  _f|>li<<iII[|+. >~,^  nZB/):-'     `  ^<' ;   ! +rYXr?
-             1f{1_l{{:  ~ `/\        ~)?_u 1MZx<       InXn`.vUui       l/CMf \>;!:        i_  :  :[1I>)
-c,
+             1f{1_l{{:  ~ `/\        ~)?_u 1MZx<       InXn`.vUui       l/CMf \>;!:        i_  :  :[1I>)c,
               -+<_>-(r; ~ +/|+ ;l    '_c)I,lqdwv?)  /{(uUzU  LkOX{}|` }}vphO<.^l_,     "^ ;<i! , 'nr-<^[++>
              {}}]-_?n]  <  1 "!. I.   ;?)?>  .mkv+;.<rZwmZX"^m$$8qn+.I+vop:  ""I,.    ^  ,' I  ^  -X[~?[([;
              !:l<[+[fxC!i `!    ^..       )l' -Z1I)(wkqpmCX1/@$$$&ZJ)1I1Q{  .'.        '    .. "I0vu)_1~; .
@@ -64,7 +63,7 @@ c,
 # RHODIUM
 
 **RHODIUM** is a merged ESP32 firmware built on the **AxD v1.7.9** base by
-dag nazty, adding active and passive tools from ESP32Marauder and
+Awok & Dag nazty, adding active and passive tools from ESP32Marauder and
 HaleHound-CYD. It is a dual-band Wi-Fi / BLE penetration-testing toolkit for
 the ESP32-C5, with profiles for AWOK Dual C5 and NM-CYD-C5 touchscreen hardware.
 
