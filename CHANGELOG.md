@@ -16,7 +16,9 @@ All notable changes to AxD are documented here. This project follows
   SD CSV export (`drone_remote_id.csv`, `ble_beacons.csv`). Serial shortcuts `a`,
   `o`, `v` open the Attacks menu, Drone Remote ID and BLE Beacons; the NimBLE
   `gatt-audit` build profile now keeps the Broadcaster role enabled so BLE spam
-  can advertise.
+  can advertise. Bridge opcodes 72–75 and Web Bluetooth control-page buttons
+  expose the new tools, with `$DRONEID` / `$BLEBEACON` telemetry logged in the
+  Terminal tab.
 
 ## [1.7.9] - 2026-12-01
 

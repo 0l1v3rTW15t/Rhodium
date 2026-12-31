@@ -542,8 +542,13 @@
           <button data-op="55" class="primary">🎯 Fleet Hunter</button>
           <button data-op="22" class="stop">👥 Evil Twin</button>
           <button data-op="23" class="stop">🪤 Probe Lure</button>
+          <button data-op="75" data-arg="0" class="stop">💥 SAE Commit</button>
+          <button data-op="75" data-arg="1" class="stop">💥 Bad EAPOL</button>
+          <button data-op="75" data-arg="2" class="stop">💥 Assoc Sleep</button>
+          <button data-op="75" data-arg="3" class="stop">📡 CSA Beacon</button>
+          <button data-op="75" data-arg="4" class="stop">🔇 Quiet Beacon</button>
         </div>
-        <div class="k" style="margin-top:8px;">AP Doppelgänger listens on the selected AP's channel. For one headless C5, choose Bridge Chip (Target) before scanning; live alerts appear in Terminal. Screen Chip alerts stay on its display, USB serial, or SD card when available. To download a lone bridge chip's SD CSV, connect it over USB and use Web Serial in the SD Files tab.</div>
+        <div class="k" style="margin-top:8px;">AP Doppelgänger listens on the selected AP's channel. For one headless C5, choose Bridge Chip (Target) before scanning; live alerts appear in Terminal. Screen Chip alerts stay on its display, USB serial, or SD card when available. Wi-Fi Advanced tests (SAE Commit, Bad EAPOL, Assoc Sleep, CSA/Quiet Beacon) also target the selected AP and ignore the command on the headless bridge if no AP is selected there.</div>
 
         <!-- Fleet Hunter Radar Scope -->
         <div id="hunt-card" style="display:none; margin-top:14px; border-top:1px solid var(--line); padding-top:12px;">
@@ -690,6 +695,8 @@
         <button data-op="17">Saved</button>
         <button data-op="56">Topology Map</button>
         <button data-op="59">Wi-Fi 6 Intel</button>
+        <button data-op="72">🛩 Drone Remote ID</button>
+        <button data-op="73">📡 BLE Beacons</button>
       </div>
     </div>
 
@@ -729,7 +736,16 @@
         <button data-op="22" class="stop">Evil Twin</button>
         <button data-op="23" class="stop">Probe Lure</button>
         <button data-op="24" class="stop">Auth Flood</button>
+        <button data-op="74" data-arg="0" class="stop">🍏 BLE Sour Apple</button>
+        <button data-op="74" data-arg="1" class="stop">🍏 BLE Apple Juice</button>
+        <button data-op="74" data-arg="2" class="stop">🪟 BLE SwiftPair</button>
+        <button data-op="74" data-arg="3" class="stop">⌚ BLE Samsung</button>
+        <button data-op="74" data-arg="4" class="stop">📍 BLE Fast Pair</button>
+        <button data-op="74" data-arg="5" class="stop">🐬 BLE Flipper</button>
+        <button data-op="74" data-arg="6" class="stop">🔁 BLE Spam All</button>
+        <button data-op="74" data-arg="7" class="stop">🏷 BLE FindMy Spoof</button>
       </div>
+      <div class="k" style="margin-top:8px;">BLE Spam needs the Broadcaster role: use the Screen chip target (unavailable on the headless bridge). Stop everything with the Home / Idle button.</div>
     </div>
   </div>
 
@@ -1242,7 +1258,7 @@ const CMD     = "a0d10000-1234-4a3c-8b21-000000000002"; // write
 const STATUS  = "a0d10000-1234-4a3c-8b21-000000000003"; // notify/read
 const RESULTS = "a0d10000-1234-4a3c-8b21-000000000004"; // notify (Wi-Fi list / WiGLE row)
 const OP_SELECT_WIFI = 51;
-const TARGET_OPS = [52,53,54,55,71,22,23];  // need a selected network
+const TARGET_OPS = [52,53,54,55,71,22,23,75];  // need a selected network
 const TGT_BRIDGE = 0, TGT_SCREEN = 1;
 let target = TGT_SCREEN;  // which chip runs the command
 const GPSSD_OPS = [42, 64, 65, 66, 67, 68];  // Files -- screen-chip only (no SD on bridge)
@@ -1260,10 +1276,14 @@ const TOOL_NAMES = {
   51: "Select Wi-Fi", 52: "Deauth", 53: "Grab Handshake", 54: "Track RSSI", 55: "Fleet Hunter",
   56: "Topology Map", 57: "BLE Intel", 58: "Spectrogram", 59: "Wi-Fi 6 Intel", 60: "Fleet Start", 61: "Fleet Join", 62: "Fleet Leave", 63: "Deauth Forensics",
   64: "File List", 65: "File Download", 66: "File Delete", 67: "File Abort",
-  71: "AP Doppelgänger", 255: "Home / Idle"
+  71: "AP Doppelgänger", 72: "Drone Remote ID", 73: "BLE Beacons",
+  74: "BLE Spam", 75: "Wi-Fi Advanced", 255: "Home / Idle"
 };
-// Status reports a View ID, while commands use opcodes. View 58 is AP Doppelgänger.
-const STATUS_VIEW_NAMES = { 58: "AP Doppelgänger" };
+// Status reports a View ID, while commands use opcodes.
+const STATUS_VIEW_NAMES = {
+  58: "AP Doppelgänger", 59: "BLE Spam", 60: "Wi-Fi Advanced",
+  61: "Drone Remote ID", 62: "BLE Beacons"
+};
 
 const $ = (id) => document.getElementById(id);
 const log = (m) => {
@@ -1313,8 +1333,9 @@ function refreshTargetButtons(){
   const c = activeConn();
   const ready = c && c.selIndex !== null;
   TARGET_OPS.forEach(op => {
-    const b = document.querySelector('#cmds-target button[data-op="'+op+'"]');
-    if (b) b.disabled = !(c && c.connected) || !ready;
+    document.querySelectorAll('#cmds-target button[data-op="'+op+'"]').forEach(b => {
+      b.disabled = !(c && c.connected) || !ready;
+    });
   });
   const selNet = (c && c.selIndex !== null && c.nets.has(c.selIndex)) ? c.nets.get(c.selIndex) : null;
   $("sel-target-name").textContent = selNet ? (selNet.ssid || "<hidden>") + " (" + selNet.bssid + ")" : "None selected";
@@ -2996,6 +3017,18 @@ function parseResult(dv, c){
     if (/^\$DOPPEL,(START|ALERT|STOP|ERROR|STATUS),/.test(row)) log("[" + c.name + "] " + row);
     return;
   }
+  if (dv.byteLength >= 2 && dv.getUint8(0) === 12) {  // Drone Remote ID telemetry (UTF-8 text)
+    const row = new TextDecoder().decode(
+      new Uint8Array(dv.buffer, dv.byteOffset + 1, dv.byteLength - 1));
+    if (row.startsWith("$DRONEID,")) log("[" + c.name + "] " + row);
+    return;
+  }
+  if (dv.byteLength >= 2 && dv.getUint8(0) === 13) {  // BLE Beacons telemetry (UTF-8 text)
+    const row = new TextDecoder().decode(
+      new Uint8Array(dv.buffer, dv.byteOffset + 1, dv.byteLength - 1));
+    if (row.startsWith("$BLEBEACON,")) log("[" + c.name + "] " + row);
+    return;
+  }
   if (dv.byteLength >= 1 && dv.getUint8(0) === 10) {
     let line = "";
     for (let k = 1; k < dv.byteLength; k++) line += String.fromCharCode(dv.getUint8(k));
@@ -4530,7 +4563,7 @@ if ($("clear-log")) {
 
 $("connect").addEventListener("click", addEsp);
 document.querySelectorAll("button[data-op]").forEach(b =>
-  b.addEventListener("click", () => sendOp(Number(b.dataset.op))));
+  b.addEventListener("click", () => sendOp(Number(b.dataset.op), Number(b.dataset.arg || 0))));
 </script>
 </body>
 </html>

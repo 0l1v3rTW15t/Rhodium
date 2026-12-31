@@ -393,5 +393,9 @@ enum AxdCommand : uint8_t {
   // COMMAND reuses masterMillis/networks/bleCount for these three fields.
   kAxdCmdFileGetVerified = 70,
   kAxdCmdApDoppelganger = 71, // focused passive beacon-clock AP identity watch
+  kAxdCmdDroneId = 72,        // passive ASTM F3411 BLE Remote ID scanner
+  kAxdCmdBleBeacons = 73,     // passive iBeacon / Eddystone / Find My analyzer
+  kAxdCmdBleAttack = 74,      // BLE proximity spam tester; arg = profile (0..7)
+  kAxdCmdWifiAttack = 75,     // Wi-Fi advanced active test; arg = mode (0..4)
   kAxdCmdStopHome = 255,
 };

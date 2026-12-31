@@ -1351,6 +1351,10 @@ void linkDispatchCommand(uint8_t op, uint8_t arg) {
       if (selectedWifi.bssid.length()) startFleetHunt();
       break;
     case kAxdCmdApDoppelganger: startApDoppelganger(); break;
+    case kAxdCmdDroneId: startDroneIdScan(); break;
+    case kAxdCmdBleBeacons: startBleBeaconScan(); break;
+    case kAxdCmdBleAttack: startBleAttackMode(arg); break;
+    case kAxdCmdWifiAttack: startWifiAttackMode(arg); break;
     case kAxdCmdTopology: startTopologyMap(); break;
     // Fleet control (phone or on-device buttons)
     case kAxdCmdFleetStart: fleetStartWardrive(); break;

@@ -100,6 +100,24 @@ memory released on stop with a `logMemory` entry.
 `h` Home/stop the running tool. While any tool is active only `h` is accepted;
 active tools also stop through the existing `stopActiveTools()` cleanup path.
 
+## Phone / bridge control
+
+The Web Bluetooth control page (`website/public/control.html`) exposes the new
+tools through bridge opcodes, matching the existing `kAxdCmd*` dispatch in
+`AWOKxDAG/link.ino`:
+
+| Opcode | Command | Arg | Notes |
+| --- | --- | --- | --- |
+| 72 | `kAxdCmdDroneId` | 0 | Start passive Drone Remote ID on the target chip |
+| 73 | `kAxdCmdBleBeacons` | 0 | Start passive BLE Beacons on the target chip |
+| 74 | `kAxdCmdBleAttack` | 0–7 | BLE Spam profile (Sour Apple … FindMy Spoof); needs Broadcaster (Screen chip) |
+| 75 | `kAxdCmdWifiAttack` | 0–4 | Wi-Fi Advanced mode (SAE Commit, Bad EAPOL, Assoc Sleep, CSA, Quiet); needs a selected AP on the target chip |
+
+`kAxdCmdStopHome` (255) stops any of them through `stopActiveTools()`. The
+control page adds command buttons (including per-mode `data-arg` buttons), lists
+status views 59–62 by name, and logs `$DRONEID` / `$BLEBEACON` telemetry lines
+(source 12 / 13) in the Terminal tab.
+
 ## Build profiles
 
 NimBLE role flags in `scripts/build_firmware.py`:
@@ -144,6 +162,4 @@ Drone Remote ID against live aircraft traffic is still pending.
 - Drone Remote ID is BLE-only (ASTM F3411 Bluetooth 4 service data); Wi-Fi
   Beacon/NAN Remote ID frames are not decoded by this tool.
 - BLE Spam is unavailable on the headless bridge and on observer-only builds.
-- The phone bridge control page exposes the two new telemetry sources but does
-  not yet have opcodes to start the new tools remotely.
 - Wi-Fi Advanced requires a target AP selected from a prior Wi-Fi Scan.

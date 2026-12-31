@@ -26,7 +26,7 @@ test('AP Doppelgänger is gated on a selected Wi-Fi target', async () => {
 test('AP Doppelgänger status View ID does not rename Spectrogram command', async () => {
   const html = await readFile(new URL('./public/control.html', import.meta.url), 'utf8');
   assert.match(html, /58:\s*"Spectrogram"/);
-  assert.match(html, /const STATUS_VIEW_NAMES = \{\s*58:\s*"AP Doppelgänger"\s*\}/);
+  assert.match(html, /const STATUS_VIEW_NAMES = \{\s*58:\s*"AP Doppelgänger"/);
   assert.match(html, /STATUS_VIEW_NAMES\[s\.tool\]\s*\|\|\s*TOOL_NAMES\[s\.tool\]/);
 });
 
@@ -44,6 +44,44 @@ test('AP Doppelgänger BLE telemetry logs without becoming a Wi-Fi result', asyn
   assert.equal(connection.nets.size, 0);
   assert.deepEqual(lines.map(line => line.split(',')[1]), ['START', 'ALERT', 'STOP', 'ERROR', 'STATUS']);
   assert.ok(lines.every(line => line.startsWith('[One C5] $DOPPEL,')));
+});
+
+test('Marauder/HaleHound merge tools are exposed over bridge opcodes and telemetry', async () => {
+  const html = await readFile(new URL('./public/control.html', import.meta.url), 'utf8');
+  const firmware = await readFile(new URL('../AWOKxDAG/link_protocol.h', import.meta.url), 'utf8');
+  assert.match(firmware, /kAxdCmdDroneId = 72/);
+  assert.match(firmware, /kAxdCmdBleBeacons = 73/);
+  assert.match(firmware, /kAxdCmdBleAttack = 74/);
+  assert.match(firmware, /kAxdCmdWifiAttack = 75/);
+  assert.match(html, /72:\s*"Drone Remote ID"/);
+  assert.match(html, /73:\s*"BLE Beacons"/);
+  assert.match(html, /74:\s*"BLE Spam"/);
+  assert.match(html, /75:\s*"Wi-Fi Advanced"/);
+  assert.match(html, /59:\s*"BLE Spam"/);
+  assert.match(html, /60:\s*"Wi-Fi Advanced"/);
+  assert.match(html, /61:\s*"Drone Remote ID"/);
+  assert.match(html, /62:\s*"BLE Beacons"/);
+  assert.match(html, /const TARGET_OPS = \[[^\]]*75[^\]]*\]/);
+  assert.match(html, /data-op="72"/);
+  assert.match(html, /data-op="73"/);
+  assert.match(html, /data-op="74" data-arg="7"/);
+  assert.match(html, /data-op="75" data-arg="4"/);
+  assert.match(html, /sendOp\(Number\(b\.dataset\.op\), Number\(b\.dataset\.arg \|\| 0\)\)/);
+  assert.match(html, /querySelectorAll\('#cmds-target button\[data-op="'\+op\+'"\]'\)/);
+
+  const body = html.match(/function parseResult\(dv, c\)\{([\s\S]*?)\n\}\n\n\/\/ Parse live WiGLE/)?.[1];
+  assert.ok(body, 'parseResult body is present');
+  const parseResult = new Function('dv', 'c', 'log', 'TextDecoder', body);
+  const connection = { name: 'One C5', nets: new Map() };
+  const lines = [];
+  const drone = Uint8Array.from([12, ...Buffer.from('$DRONEID,AA:BB:CC:DD:EE:FF,UAS123,op,-50,1.0,2.0,10,5,3,90,desc')]);
+  const beacon = Uint8Array.from([13, ...Buffer.from('$BLEBEACON,AA:BB:CC:DD:EE:FF,iBeacon,-60,UUID,maj 1')]);
+  parseResult(new DataView(drone.buffer), connection, line => lines.push(line), TextDecoder);
+  parseResult(new DataView(beacon.buffer), connection, line => lines.push(line), TextDecoder);
+  assert.equal(connection.nets.size, 0);
+  assert.equal(lines.length, 2);
+  assert.ok(lines[0].startsWith('[One C5] $DRONEID,'));
+  assert.ok(lines[1].startsWith('[One C5] $BLEBEACON,'));
 });
 
 test('Remote wardrive export stays aligned with firmware WiGLE 1.6 rows', async () => {
