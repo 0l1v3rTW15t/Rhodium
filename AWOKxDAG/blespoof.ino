@@ -97,7 +97,7 @@ void bleSpoofBuildRidMessage(uint8_t* message, uint8_t messageIndex,
       message[0] = 0x02;
       message[1] = 0x12;
       bleSpoofCopyPadded(reinterpret_cast<char*>(message + 2), 20,
-                         "ANGLER-RID-0001");
+                         "RHODIUM-RID-0001");
       break;
     case 1:  // Location / Vector: airborne, height above ground, eastbound
       message[0] = 0x12;
@@ -117,7 +117,7 @@ void bleSpoofBuildRidMessage(uint8_t* message, uint8_t messageIndex,
     case 2:  // Self-ID
       message[0] = 0x32;
       bleSpoofCopyPadded(reinterpret_cast<char*>(message + 2), 23,
-                         "ANGLER RID TEST DRONE");
+                         "RHODIUM RID TEST DRONE");
       break;
     case 3:  // System: operator location (takeoff)
       message[0] = 0x42;
@@ -129,7 +129,7 @@ void bleSpoofBuildRidMessage(uint8_t* message, uint8_t messageIndex,
     default:  // Operator ID
       message[0] = 0x52;
       bleSpoofCopyPadded(reinterpret_cast<char*>(message + 2), 20,
-                         "ANGLER-OPERATOR");
+                         "RHODIUM-OPERATOR");
       break;
   }
 }
@@ -214,6 +214,7 @@ void emitBleSpoofAdvertisement() {
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
   if (!adv) return;
   if (adv->isAdvertising()) adv->stop();
+  adv->clearData();
   adv->setConnectableMode(BLE_GAP_CONN_MODE_NON);
   adv->setDiscoverableMode(BLE_GAP_DISC_MODE_NON);
   adv->setMinInterval(0x20);

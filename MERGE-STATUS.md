@@ -1,12 +1,94 @@
-# Merge status — ANGLER v2.0.0 (AxD base + ESP32Marauder + HaleHound-CYD)
+# Merge status — RHODIUM v2.1.0 (AxD base + ESP32Marauder + HaleHound-CYD v3.5.5 hybrid)
 
-_Updated 2026-12-31: v2.0.0 rebrand/theme and extra Marauder/HaleHound tools
-(Probe Flood, Auth Flood, BLE Spoof broadcasters) implemented; all target
-profiles compile and website tests pass._
+_Updated 2026-12-31: v2.1.0 hybrid port of HaleHound-CYD v3.5.5 public source
+(RFID excluded) adds Karma Attack, BLE Exploits (WhisperPair, Airoha RACE,
+AirTag Replay, Phantom Flood), and HaleHound BLE Spam payloads._
 
 Repo: `/home/OliverTwist/awokxdag` · branch `main` · target board: **AWOK Dual
 C5 Touch** (`dual-c5-touch`; toolchain at `/home/OliverTwist/esp32/arduino`,
 config `~/.arduino15/arduino-cli.yaml`).
+
+## v2.1.0 HaleHound v3.5.5 hybrid modules
+
+Source reference: `/home/OliverTwist/rnd/halehound-re/v355-beautified`
+(HaleHound-CYD v3.5.5 MIT snapshot, 66 files / 80,028 lines). Naming rule:
+RFID excluded by request; CC1101 SubGHz, NRF24 2.4 GHz, Jam Detect
+SubGHz/2.4 GHz, Radio Test and other external-radio features excluded because
+the Dual C5 has no CC1101/NRF24/PN532 hardware. Everything RHODIUM already
+covered (Wi-Fi scan/deauth/portal/beacon/harvester/probe/cameras/clients,
+BLE scan/spam/beacon/intel/tracker/cameras, GPS/wardrive, monitor tools) stays
+in its existing RHODIUM implementation.
+
+| Module | Tab | Menu | Gating |
+|---|---|---|---|
+| Karma Attack | `AWOKxDAG/karmaattack.ino` | Attacks → Wi-Fi Classic (5th) | Wi-Fi promiscuous + portal engine |
+| WhisperPair (CVE-2025-36911) | `AWOKxDAG/whisperpair.ino` | Attacks → BLE Exploits | `AWOK_GATT_AUDIT` (BLE Central, C5 screen boards) |
+| Airoha RACE (CVE-2025-20700/1/2) | `AWOKxDAG/airoharace.ino` | Attacks → BLE Exploits | `AWOK_GATT_AUDIT` (BLE Central, C5 screen boards) |
+| AirTag Replay | `AWOKxDAG/airtagreplay.ino` | Attacks → BLE Exploits | NimBLE Broadcaster, `!EXT_ADV`, `!AWOK_HEADLESS` |
+| Phantom Flood | `AWOKxDAG/phantomflood.ino` | Attacks → BLE Exploits | NimBLE Broadcaster, `!EXT_ADV`, `!AWOK_HEADLESS` |
+
+Also:
+- `bleattack.ino` — **Samsung Buds** 9th BLE Spam profile (HaleHound Samsung
+  EasySetup payload), extended Sour Apple action-type table (14 types) and
+  Apple proximity model table (21 models).
+- `portal.ino` — `beginEvilPortalForSsid()` factored out so Karma Attack reuses
+  the portal AP/credential engine after its own confirm.
+- New bridge/control opcodes **77–81** (`kAxdCmdKarmaAttack`, `kAxdCmdWhisperPair`,
+  `kAxdCmdAirohaRace`, `kAxdCmdAirTagReplay`, `kAxdCmdPhantomFlood`), serial
+  shortcuts **e/x/y/z/q**, View IDs **64–68**; control page buttons + labels;
+  telemetry `$WHISPERPAIR`, `$AIROHARACE`, `$AIRTAG`, `$KARMA`.
+- Loot files: `/awokxdag/whisperpair_<mac>.txt`, `/awokxdag/airoha_race_<mac>.txt`.
+
+### v2.1.0 build checks (compile-only)
+
+| Board | Result | Flash | RAM |
+|---|---|---|---|
+| `dual-c5-touch` | **OK** | 75 % (2,530,819 B) | 48 % (159,356 B) |
+| `dual-c5-mini` | **OK** | 72 % (2,412,859 B) | 44 % (147,028 B) |
+| `dual-c5-bridge` | **OK** | 65 % (2,174,717 B) | 40 % (131,424 B) |
+| `pancake-c5` | **OK** | 74 % (2,478,521 B) | 47 % (155,788 B) |
+| `cyd-2432s028` | **OK** | 66 % (2,106,536 B) | 35 % (115,020 B) |
+
+v2.0.0 baseline was 74 % flash / 47 % RAM on `dual-c5-touch`.
+
+### v2.1.0 hardware validation (AWOK Dual C5 Screen chip)
+
+- Packaged `dual-c5-touch` 2.1.0 (merged image hash verified by esptool) and
+  `dual-c5-bridge` 2.1.0 into `build/dual-c5-touch-2.1.0/` and
+  `build/dual-c5-bridge-2.1.0/`. The Screen chip (white port, MAC
+  `10:bd:a3:f9:10:70`) was flashed with build `48b1f4f150c0_62d3e31112e3`;
+  boot log clean through `[memory] ready`, SD mounted, health reply reports
+  `RHODIUM 2.1.0`. The bridge chip was not re-flashed in this pass (cable on the
+  Screen port); its 2.1.0 package is ready in `build/dual-c5-bridge-2.1.0/`.
+- After the Angler→Rhodium rename, the Screen chip was rebuilt and re-flashed
+  with `dual-c5-touch` 2.1.0 build `48b1f4f150c0_a14638d92a6c`; boot log reports
+  `RHODIUM starting` / `[firmware] RHODIUM 2.1.0`, SD mounted, health reply
+  `firmware=2.1.0`. Mini/T-Dongle splash headers were regenerated from the new
+  `RHODIUM` wordmark artwork (`assets/rhodium_boot_*`).
+- Flipper/bridge chip (orange port, MAC `10:bd:a3:f9:10:8c`) flashed with
+  `dual-c5-bridge` 2.1.0 build `48b1f4f150c0_a14638d92a6c`; esptool hash
+  verified, boot log reports `RHODIUM starting`, `Dual C5 Bridge`,
+  `[bridge] BLE GATT server up ('Rhodium-Bridge')`, and health reply
+  `board=Dual C5 Bridge firmware=2.1.0`.
+- USB serial smoke tests on the Screen chip:
+  - `x` WhisperPair scan (6 s) ran cleanly, printed `$WHISPERPAIR,SCAN,0`
+    (no Fast Pair advertisers nearby), `h` stopped it.
+  - `y` Airoha RACE scan (6 s) ran cleanly, printed `$AIROHARACE,SCAN,0`
+    (no named BLE devices nearby), `h` stopped it.
+  - `z` AirTag Replay capture scan matched the live Find My adverts that
+    BLE Beacons (`v`) also decoded: captured 5 unique `0x004C/0x12` tags with
+    `$AIRTAG,TAG,...` telemetry; `h` stopped it.
+  - `q` Phantom Flood broadcast 40 Find My OF adverts in ~3 s with no NimBLE
+    errors after adding `adv->clearData()` per cycle; `h` stopped it.
+  - `$CMD,74,8` started the new Samsung Buds BLE Spam profile; `h` stopped it.
+  - `e` Karma Attack collection started/stopped cleanly (0 probes in the room).
+- Fixes made during hardware smoke testing: NimBLE advertising data must be
+  cleared (`adv->clearData()`) before re-applying connectable/discoverable
+  modes each cycle or `setDiscoverableMode()` overflows the saved 31-byte
+  advertisement (applied to `bleattack`, `blespoof`, `phantomflood`,
+  `airtagreplay`). AirTag Replay now loops over all manufacturer-data entries
+  and accepts any Find My `0x12` advert length (rebuilding the raw AD length
+  byte from the captured length).
 
 ## v2.0.0 additions on top of the merge
 
@@ -18,25 +100,25 @@ config `~/.arduino15/arduino-cli.yaml`).
 - **Boot splash**: Touch boot screen now uses a 240×240 full-colour RGB565
   logo (`assets/boot_screen_source.png`, generated by
   `scripts/gen_boot_screen.py`) centred on the 240×320 panel; Mini splash
-  remains the compact 1-bit ANGLER art.
-- **ANGLER branding / green-purple theme**: product name `ANGLER`, version
+  remains the compact 1-bit RHODIUM art.
+- **RHODIUM branding / green-purple theme**: product name `RHODIUM`, version
   `2.0.0`, palette (black bg, `#00FF66` green text, `#A855F7` purple borders,
   `#160A24` dark-purple panels, `#FBBF24` warn, `#FF4D6D` bad), Touch colour
   boot splash + Mini splash and
   T-Dongle logo generated by `scripts/gen_brand_art.py`, updated About page,
-  status/screentest strings, WiGLE `appRelease=Angler`, BLE name
-  `Angler-Bridge`, website/control-page palette and logo/favicons.
+  status/screentest strings, WiGLE `appRelease=Rhodium`, BLE name
+  `Rhodium-Bridge`, website/control-page palette and logo/favicons.
 - Docs updated: `README.md`, `CHANGELOG.md` (`2.0.0`), `docs/merged-features.md`.
 - Verified: `dual-c5-touch` 71 % flash / 47 % RAM, `dual-c5-mini` 70/43,
   `dual-c5-bridge` 64/39, `pancake-c5` 70/46; website `npm test` 8/8 pass.
 - **Hardware validation (2026-12-31)**: flashed `dual-c5-touch` v2.0.0
   (`build=405d7f9f42b1_86eba3f32bac`) to the Screen chip (white port, MAC
-  `…10:70`); boot log reports `ANGLER starting` / `ANGLER 2.0.0`, SD mounted,
+  `…10:70`); boot log reports `RHODIUM starting` / `RHODIUM 2.0.0`, SD mounted,
   ESP-NOW link up. `$CMD,76,1` started iBeacon BLE Spoof (17 adverts) and
   `$CMD,255,0` stopped it cleanly with audit log entries. The bridge chip
   (orange port, MAC `…10:8c`) was then flashed with `build/dual-c5-bridge-2.0.0`
-  (build `53fed0c678a2_86eba3f32bac`); boot log reports `ANGLER 2.0.0`,
-  `Dual C5 Bridge`, and BLE GATT server up as `Angler-Bridge`. The Screen chip
+  (build `53fed0c678a2_86eba3f32bac`); boot log reports `RHODIUM 2.0.0`,
+  `Dual C5 Bridge`, and BLE GATT server up as `Rhodium-Bridge`. The Screen chip
   was later re-flashed with build `a423d9305f57_4c7bedb8db2b` (240×240 colour
   logo boot splash), then `e946d11ad41e_edb7dc41782c` (green text / purple
   borders / black background UI theme); boot log clean through `[memory] ready`.

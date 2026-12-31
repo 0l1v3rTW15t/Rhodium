@@ -16,7 +16,7 @@ class AwokDongleDisplay {
     panel_.initR(INITR_MINI160x80);
     panel_.setSPISpeed(16000000);
     panel_.setRotation(3);  // 160 x 80 along the dongle's long edge
-    panel_.invertDisplay(true);  // dark ANGLER logo on a light background
+    panel_.invertDisplay(true);  // dark RHODIUM logo on a light background
     panel_.fillScreen(ST7735_BLACK);
     panel_.drawXBitmap(0, 0, kDongleLogoBitmap, kDongleLogoWidth,
                        kDongleLogoHeight, ST7735_WHITE);
@@ -47,7 +47,7 @@ class AwokDongleDisplay {
     panel_.setTextColor(ST7735_CYAN);
     panel_.setTextSize(2);
     panel_.setCursor(68, 3);
-    panel_.print("ANGLER");
+    panel_.print("RHODIUM");
     panel_.setTextSize(1);
     panel_.setTextColor(ST7735_WHITE);
     panel_.setCursor(68, 24);

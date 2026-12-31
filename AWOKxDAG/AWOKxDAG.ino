@@ -152,6 +152,11 @@ bool bleSpoofActive = false;        // BLE beacon / Remote ID broadcaster (blesp
 bool wifiAttackActive = false;      // Wi-Fi advanced active tests (wifiattacks.ino)
 bool droneIdActive = false;         // passive BLE Remote ID decoder (droneid.ino)
 bool bleBeaconActive = false;       // passive BLE beacon analyzer (blebeacon.ino)
+bool whisperPairActive = false;     // WhisperPair Fast Pair KBP flow (whisperpair.ino)
+bool airohaRaceActive = false;      // Airoha RACE GATT intel flow (airoharace.ino)
+bool airTagReplayActive = false;    // Find My capture/replay (airtagreplay.ino)
+bool phantomFloodActive = false;    // Find My OF random-key flood (phantomflood.ino)
+bool karmaAttackActive = false;     // Karma probe collector + rogue AP (karmaattack.ino)
 // SD export status for the new recon tabs (read by input.ino, which is
 // concatenated before those tabs, so the flags must live in the main sketch).
 bool lastAuditCsvOk = false;
@@ -2148,18 +2153,31 @@ void handleMonitorTouch(int x, int y) {
 // active tests, and the BLE proximity spam tester. Cards use danger-red
 // outlines and share the Monitor menu's paging behaviour.
 const char* const kAttackLabels[] = {"Beacon Flood", "Evil Portal", "Evil Twin",
-                                     "Probe Lure"};
+                                     "Probe Lure", "Karma Attack"};
 const char* const kAttackDetails[] = {
     "Flood fake AP beacons", "Captive-portal credential grab",
-    "Clone the last-scanned AP", "Answer probes to lure clients"};
+    "Clone the last-scanned AP", "Answer probes to lure clients",
+    "Probed SSID spawns rogue AP + portal"};
 constexpr int kAttackClassicCount =
     static_cast<int>(sizeof(kAttackLabels) / sizeof(kAttackLabels[0]));
 
+const char* const kAttackExploitLabels[] = {"WhisperPair", "Airoha RACE",
+                                            "AirTag Replay", "Phantom Flood"};
+const char* const kAttackExploitDetails[] = {
+    "Fast Pair KBP exploit (CVE-2025-36911)",
+    "Airoha RACE GATT intel (CVE-2025-20700)",
+    "Sniff and replay Find My adverts",
+    "Find My OF random-key flood"};
+constexpr int kAttackExploitCount = static_cast<int>(
+    sizeof(kAttackExploitLabels) / sizeof(kAttackExploitLabels[0]));
+
 const char* const kAttackCategories[] = {"WI-FI CLASSIC", "WI-FI ADVANCED",
-                                         "BLE SPAM", "BROADCAST"};
+                                         "BLE SPAM", "BROADCAST",
+                                         "BLE EXPLOITS"};
 const char* const kAttackCategoryDetails[] = {
-    "4 classic RF attacks", "7 Wi-Fi frame injectors",
-    "8 BLE proximity spam profiles", "5 beacon / RID broadcasters"};
+    "5 classic RF attacks", "7 Wi-Fi frame injectors",
+    "9 BLE proximity spam profiles", "5 beacon / RID broadcasters",
+    "4 HaleHound BLE exploit flows"};
 constexpr int kAttackCategoryCount =
     static_cast<int>(sizeof(kAttackCategories) / sizeof(kAttackCategories[0]));
 
@@ -2169,6 +2187,7 @@ int attackCategoryCount(int category) {
     case 1: return wifiAttackModeCount();
     case 2: return bleAttackModeCount();
     case 3: return bleSpoofModeCount();
+    case 4: return kAttackExploitCount;
     default: return 0;
   }
 }
@@ -2187,6 +2206,7 @@ String attackItemLabel(int category, int position) {
   if (category == 1) return String(wifiAttackName(position));
   if (category == 2) return String(bleAttackName(position));
   if (category == 3) return String(bleSpoofName(position));
+  if (category == 4) return String(kAttackExploitLabels[position]);
   return "";
 }
 
@@ -2195,6 +2215,7 @@ String attackItemDetail(int category, int position) {
   if (category == 1) return String(wifiAttackDetail(position));
   if (category == 2) return String(bleAttackDetail(position));
   if (category == 3) return String(bleSpoofDetail(position));
+  if (category == 4) return String(kAttackExploitDetails[position]);
   return "";
 }
 
@@ -2205,6 +2226,7 @@ void launchAttackItem(int category, int position) {
       case 1: startEvilPortalPlain(); break;
       case 2: startEvilTwin(); break;
       case 3: startProbeLure(); break;
+      case 4: startKarmaAttack(); break;
     }
   } else if (category == 1) {
     startWifiAttackMode(position);
@@ -2212,6 +2234,13 @@ void launchAttackItem(int category, int position) {
     startBleAttackMode(position);
   } else if (category == 3) {
     startBleSpoofMode(position);
+  } else if (category == 4) {
+    switch (position) {
+      case 0: startWhisperPair(); break;
+      case 1: startAirohaRace(); break;
+      case 2: startAirTagReplay(); break;
+      case 3: startPhantomFlood(); break;
+    }
   }
 }
 
@@ -2895,10 +2924,10 @@ void setup() {
   Serial.begin(115200);
   delay(200);
   Serial.println();
-  Serial.println("ANGLER starting");
+  Serial.println("RHODIUM starting");
   Serial.println(AwokPins::kBoardLabel);
   const esp_reset_reason_t reset = esp_reset_reason();
-  Serial.printf("[firmware] ANGLER %s build=%s; reset=%s (%d)\n", kVersion,
+  Serial.printf("[firmware] RHODIUM %s build=%s; reset=%s (%d)\n", kVersion,
                 kBuildId, resetReasonLabel(reset), static_cast<int>(reset));
   Serial.printf("[board] %s, %s, result capacity=%d\n", AwokPins::kChipLabel,
                 AwokPins::kDualBand ? "2.4/5 GHz" : "2.4 GHz", kResultCapacity);
@@ -3039,6 +3068,11 @@ void loop() {
   updateWifiAttack();
   updateDroneId();
   updateBleBeacon();
+  updateWhisperPair();
+  updateAirohaRace();
+  updateAirTagReplay();
+  updatePhantomFlood();
+  updateKarmaAttack();
   updateLink();
 #ifdef AWOK_HEADLESS
   bridgeServiceCommand();  // run any phone command off the BLE host task

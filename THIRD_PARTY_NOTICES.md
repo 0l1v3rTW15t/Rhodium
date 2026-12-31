@@ -35,6 +35,23 @@ implements its own GPS, SD, and Fleet behavior; Quartermaster source code was
 not copied into this repository. Quartermaster is distributed under
 [GPL-3.0](https://github.com/valleytechsolutions/Quartermaster/blob/main/LICENSE).
 
+## HaleHound-CYD — Jesse C. Hale (v3.5.5 source snapshot, MIT)
+
+The hybrid modules added in 2.1.0 — WhisperPair, Airoha RACE, AirTag Replay,
+Phantom Flood, Karma Attack, and the BLE Spoofer Apple/Samsung Buds payload
+tables — are ports of logic in the public **HaleHound-CYD v3.5.5** source
+snapshot (`v355-beautified`, fork `Git-Jay13/HaleHound-CYD`, upstream
+`JesseCHale/HaleHound-CYD`). That snapshot is MIT-licensed:
+
+```text
+Copyright (c) 2026 Jesse C. Hale (HaleHound-CYD Edition)
+Copyright (c) 2023 CiferTech (original ESP32-DIV)
+```
+
+The port reimplements those flows on NimBLE-Arduino and RHODIUM's Wi-Fi/portal
+infrastructure for the AWOK Dual C5; RFID, CC1101 SubGHz and NRF24 2.4 GHz
+features were not carried over. See `LICENSE` for the full MIT text.
+
 ## ESP32 Marauder — justcallmekoko
 
 AxD's direct wardrive upload workflow references ESP32 Marauder's documented

@@ -134,6 +134,14 @@ void startEvilPortal() {
     return;
   }
   if (portalSsid.length() == 0) portalSsid = kPortalSsid;
+  beginEvilPortalForSsid(portalSsid);
+}
+
+// Raise the open rogue AP + captive portal for `ssid`. Used by the portal
+// tools (after their confirmation) and by Karma Attack, which selects a probed
+// SSID and has already confirmed the active test.
+void beginEvilPortalForSsid(const String& ssid) {
+  portalSsid = ssid;
   portalCredsCount = 0;
   lastPortalCred = "";
   evilPortalStartMs = millis();

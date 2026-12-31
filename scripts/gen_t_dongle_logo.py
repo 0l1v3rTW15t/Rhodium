@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "assets/angler_boot_source.png"
+SOURCE = ROOT / "assets/rhodium_boot_source.png"
 OUTPUT = ROOT / "AWOKxDAG/t_dongle_logo_data.h"
 WIDTH, HEIGHT = 60, 80
 

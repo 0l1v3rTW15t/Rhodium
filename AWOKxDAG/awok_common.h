@@ -164,14 +164,14 @@ constexpr uint8_t kDeauthHopChannels[] = {
 constexpr int kDeauthHopChannelCount =
     static_cast<int>(sizeof(kDeauthHopChannels) / sizeof(kDeauthHopChannels[0]));
 constexpr int kMaxDeauthTargets = 8;
-constexpr char kVersion[] = "2.0.0";
+constexpr char kVersion[] = "2.1.0";
 #ifndef AWOK_BUILD_ID
 #define AWOK_BUILD_ID manual
 #endif
 #define AWOK_BUILD_ID_STRINGIFY(value) #value
 #define AWOK_BUILD_ID_STRING(value) AWOK_BUILD_ID_STRINGIFY(value)
 constexpr char kBuildId[] = AWOK_BUILD_ID_STRING(AWOK_BUILD_ID);
-constexpr char kProductName[] = "ANGLER";
+constexpr char kProductName[] = "RHODIUM";
 constexpr char kTagline[] = "Dual-band Wi-Fi / BLE security toolkit";
 constexpr char kAuthor[] = "0l1v3rTW15t";
 constexpr char kUpstreamCredit[] = "AxD base by dag nazty";
@@ -605,7 +605,7 @@ struct AdvancedBleFingerprint {
   bool alerted = false;
 };
 
-// ANGLER green-on-black palette: black canvas, neon-green text, purple borders.
+// RHODIUM green-on-black palette: black canvas, neon-green text, purple borders.
 constexpr uint16_t kBackground = ILI9341_BLACK;  // #000000
 constexpr uint16_t kForeground = 0x07EC;        // #00FF66 (neon green text)
 constexpr uint16_t kPanel = 0x1044;             // #160A24 (dim purple card fill)
@@ -690,7 +690,12 @@ enum class View {
   kWifiAttack,
   kDroneId,
   kBleBeacon,
-  kBleSpoof
+  kBleSpoof,
+  kWhisperPair,
+  kAirohaRace,
+  kAirTagReplay,
+  kPhantomFlood,
+  kKarmaAttack
 };
 
 // ---- Link Mode (ESP-NOW pairing of two AxD units) -----------------------
@@ -1227,6 +1232,40 @@ void startBleSpoofMode(int mode);
 void stopBleSpoof();
 void updateBleSpoof();
 void drawBleSpoof();
+
+// HaleHound-CYD v3.5.5 hybrid modules (RFID and external-radio modules
+// excluded). Defined in their own tabs; active flags live in the main sketch.
+void startWhisperPair();
+void stopWhisperPair();
+void updateWhisperPair();
+void drawWhisperPair();
+void handleWhisperPairTouch(int x, int y);
+
+void startAirohaRace();
+void stopAirohaRace();
+void updateAirohaRace();
+void drawAirohaRace();
+void handleAirohaRaceTouch(int x, int y);
+
+void startAirTagReplay();
+void stopAirTagReplay();
+void updateAirTagReplay();
+void drawAirTagReplay();
+void handleAirTagReplayTouch(int x, int y);
+
+void startPhantomFlood();
+void stopPhantomFlood();
+void updatePhantomFlood();
+void drawPhantomFlood();
+void handlePhantomFloodTouch(int x, int y);
+
+void startKarmaAttack();
+void stopKarmaAttack();
+void updateKarmaAttack();
+void drawKarmaAttack();
+void handleKarmaAttackTouch(int x, int y);
+
+void beginEvilPortalForSsid(const String& ssid);
 
 void openAttacksMenu();
 void drawAttacksMenu();

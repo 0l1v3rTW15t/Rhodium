@@ -395,8 +395,13 @@ enum AxdCommand : uint8_t {
   kAxdCmdApDoppelganger = 71, // focused passive beacon-clock AP identity watch
   kAxdCmdDroneId = 72,        // passive ASTM F3411 BLE Remote ID scanner
   kAxdCmdBleBeacons = 73,     // passive iBeacon / Eddystone / Find My analyzer
-  kAxdCmdBleAttack = 74,      // BLE proximity spam tester; arg = profile (0..7)
+  kAxdCmdBleAttack = 74,      // BLE proximity spam tester; arg = profile (0..8)
   kAxdCmdWifiAttack = 75,     // Wi-Fi advanced active test; arg = mode (0..6)
   kAxdCmdBleSpoof = 76,       // BLE beacon / Remote ID broadcaster; arg = mode (0..4)
+  kAxdCmdKarmaAttack = 77,    // HaleHound hybrid: Karma probe collector + rogue AP
+  kAxdCmdWhisperPair = 78,    // HaleHound hybrid: Fast Pair KBP exploit flow
+  kAxdCmdAirohaRace = 79,     // HaleHound hybrid: Airoha RACE GATT intel flow
+  kAxdCmdAirTagReplay = 80,   // HaleHound hybrid: Find My capture / replay
+  kAxdCmdPhantomFlood = 81,   // HaleHound hybrid: Find My OF random-key flood
   kAxdCmdStopHome = 255,
 };

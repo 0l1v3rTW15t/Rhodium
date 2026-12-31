@@ -89,12 +89,40 @@ test('Marauder/HaleHound merge tools are exposed over bridge opcodes and telemet
   assert.ok(lines[1].startsWith('[One C5] $BLEBEACON,'));
 });
 
+test('HaleHound v3.5.5 hybrid tools are exposed over opcodes 77-81', async () => {
+  const html = await readFile(new URL('./public/control.html', import.meta.url), 'utf8');
+  const firmware = await readFile(new URL('../AWOKxDAG/link_protocol.h', import.meta.url), 'utf8');
+  assert.match(firmware, /kAxdCmdKarmaAttack = 77/);
+  assert.match(firmware, /kAxdCmdWhisperPair = 78/);
+  assert.match(firmware, /kAxdCmdAirohaRace = 79/);
+  assert.match(firmware, /kAxdCmdAirTagReplay = 80/);
+  assert.match(firmware, /kAxdCmdPhantomFlood = 81/);
+  assert.match(html, /77:\s*"Karma Attack"/);
+  assert.match(html, /78:\s*"WhisperPair"/);
+  assert.match(html, /79:\s*"Airoha RACE"/);
+  assert.match(html, /80:\s*"AirTag Replay"/);
+  assert.match(html, /81:\s*"Phantom Flood"/);
+  assert.match(html, /64:\s*"WhisperPair"/);
+  assert.match(html, /65:\s*"Airoha RACE"/);
+  assert.match(html, /66:\s*"AirTag Replay"/);
+  assert.match(html, /67:\s*"Phantom Flood"/);
+  assert.match(html, /68:\s*"Karma Attack"/);
+  for (const op of [77, 78, 79, 80, 81]) {
+    assert.match(html, new RegExp(`data-op="${op}"`));
+  }
+  assert.match(html, /data-op="74" data-arg="8"/);
+  const header = await readFile(new URL('../AWOKxDAG/awok_common.h', import.meta.url), 'utf8');
+  const version = header.match(/kVersion\[\]\s*=\s*"([^"]+)"/)?.[1];
+  assert.ok(version);
+  assert.ok(html.includes(`release=${version}`));
+});
+
 test('Remote wardrive export stays aligned with firmware WiGLE 1.6 rows', async () => {
   const html = await readFile(new URL('./public/control.html', import.meta.url), 'utf8');
   const firmware = await readFile(new URL('../AWOKxDAG/awok_common.h', import.meta.url), 'utf8');
   const version = firmware.match(/kVersion\[\]\s*=\s*"([^\"]+)"/)?.[1];
   assert.ok(version, 'firmware version is defined');
-  assert.ok(html.includes(`WigleWifi-1.6,appRelease=Angler,model=ESP32,release=${version}`));
+  assert.ok(html.includes(`WigleWifi-1.6,appRelease=Rhodium,model=ESP32,release=${version}`));
   assert.match(html, /MAC,SSID,AuthMode,FirstSeen,Channel,Frequency,RSSI,CurrentLatitude,CurrentLongitude,AltitudeMeters,AccuracyMeters,RCOIs,MfgrId,Type/);
   assert.doesNotMatch(html, /WigleWifi_1\.4/);
   // Fleet Hunter support

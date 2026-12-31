@@ -3,6 +3,58 @@
 All notable changes to AxD are documented here. This project follows
 [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-31
+
+### Added
+
+- Hybrid HaleHound-CYD v3.5.5 feature port (MIT public source snapshot,
+  `halehound-re/v355-beautified`), reimplemented on NimBLE and the RHODIUM
+  portal engine for the Dual C5. RFID is excluded by request; CC1101 SubGHz
+  and NRF24 2.4 GHz modules are excluded because the Dual C5 has no external
+  radios.
+  - **Attacks → Wi-Fi Classic → Karma Attack** (`karmaattack.ino`): promiscuous
+    2.4 GHz probe-request collector building an SSID pool (probe counts,
+    probing clients, channel hopping), then tapping a probed SSID raises an
+    open rogue AP + captive portal with that SSID via the shared portal engine.
+  - **Attacks → BLE Exploits**: **WhisperPair** (`whisperpair.ino`,
+    CVE-2025-36911 Fast Pair KBP scan/probe/4-strategy attack + account-key
+    injection + characteristic/firmware enumeration), **Airoha RACE**
+    (`airoharace.ino`, CVE-2025-20700/20701/20702 RACE service probe + SDK,
+    build, BR/EDR and link-key extraction), **AirTag Replay**
+    (`airtagreplay.ino`, Find My OF capture and exact MAC/payload replay), and
+    **Phantom Flood** (`phantomflood.ino`, Find My OF random-key flood).
+    WhisperPair/Airoha RACE require BLE Central and are gated to the C5 screen
+    boards' `gatt-audit` NimBLE profile; AirTag Replay/Phantom Flood require
+    the Broadcaster role. Reports/save writes `whisperpair_<mac>.txt` and
+    `airoha_race_<mac>.txt` under `/awokxdag/`. Serial telemetry:
+    `$WHISPERPAIR`, `$AIROHARACE`, `$AIRTAG`, `$KARMA`.
+  - **BLE Spam** gained a ninth profile **Samsung Buds** (Samsung EasySetup
+    payload table), and the Sour Apple action-type / Apple proximity model
+    tables were extended with HaleHound's payload lists.
+- New serial shortcuts: `e` Karma Attack, `x` WhisperPair, `y` Airoha RACE,
+  `z` AirTag Replay, `q` Phantom Flood.
+- New bridge/control opcodes 77–81 (Karma Attack, WhisperPair, Airoha RACE,
+  AirTag Replay, Phantom Flood) with matching control-page buttons, tool/view
+  labels, and `STATUS_VIEW_NAMES` entries 64–68.
+
+### Changed
+
+- Renamed the firmware from **ANGLER** to **RHODIUM** across the product name,
+  boot/status/screen-test/T-Dongle strings, Mini and T-Dongle boot artwork
+  (regenerated from `scripts/gen_brand_art.py`, source art renamed to
+  `assets/rhodium_boot_*`), BLE bridge name `Rhodium-Bridge`, WiGLE
+  `appRelease/device/brand=Rhodium`, RID Spoof payload identifiers,
+  website/control-page branding, and documentation.
+- Version bumped to **2.1.0** (README, CHANGELOG, control-page WiGLE release).
+- Attacks menu now spans five groups; Wi-Fi Classic lists five tools; documented
+  menu map, SD file table, merged-features notes, and attribution updated
+  (HaleHound-CYD v3.5.5 MIT credit in README and THIRD_PARTY_NOTICES).
+- Fixed NimBLE legacy-advertisement re-arm: `bleattack`, `blespoof`,
+  `phantomflood` and `airtagreplay` now clear the advertising data
+  (`adv->clearData()`) before re-applying non-connectable/non-discoverable
+  modes, avoiding the `NimBLEAdvertisementData: Data length exceeded` spam when
+  reusing a 31-byte advertisement.
+
 ## [2.0.0] - 2026-12-31
 
 ### Added
@@ -24,12 +76,12 @@ All notable changes to AxD are documented here. This project follows
 
 ### Changed
 
-- Rebranded the firmware as **ANGLER** v2.0.0 with a green-on-black theme
+- Rebranded the firmware as **RHODIUM** v2.0.0 with a green-on-black theme
   (black background, neon-green text, purple button/card borders and header
   rule, dark-purple panels), new Mini boot splash art
   generated from `scripts/gen_brand_art.py`, new website/control-page
-  palette and brand logo/favicons, BLE bridge name `Angler-Bridge`, and
-  WiGLE `appRelease=Angler` metadata.
+  palette and brand logo/favicons, BLE bridge name `Rhodium-Bridge`, and
+  WiGLE `appRelease=Rhodium` metadata.
 - Replaced the Touch boot splash with a full-colour 240×240 RGB565 logo
   (generated from `assets/boot_screen_source.png` by
   `scripts/gen_boot_screen.py`) centred on the 240×320 panel.

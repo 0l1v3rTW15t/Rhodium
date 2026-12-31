@@ -629,6 +629,26 @@ void dispatchTouch(int x, int y) {
     }
     return;
   }
+  if (currentView == View::kWhisperPair) {
+    handleWhisperPairTouch(x, y);
+    return;
+  }
+  if (currentView == View::kAirohaRace) {
+    handleAirohaRaceTouch(x, y);
+    return;
+  }
+  if (currentView == View::kAirTagReplay) {
+    handleAirTagReplayTouch(x, y);
+    return;
+  }
+  if (currentView == View::kPhantomFlood) {
+    handlePhantomFloodTouch(x, y);
+    return;
+  }
+  if (currentView == View::kKarmaAttack) {
+    handleKarmaAttackTouch(x, y);
+    return;
+  }
   if (currentView == View::kWifiAttack) {
     if (x < kDesignWidth / 2) {
       stopWifiAttack();
@@ -925,7 +945,8 @@ bool toolBlocksSerialShortcuts() {
          beaconWatchActive || authFloodActive || advancedWatchActive ||
          wifi6IntelActive || deauthForensicsActive || apDoppelgangerActive ||
          bleAttackActive || wifiAttackActive || droneIdActive || bleBeaconActive ||
-         bleSpoofActive ||
+         bleSpoofActive || whisperPairActive || airohaRaceActive ||
+         airTagReplayActive || phantomFloodActive || karmaAttackActive ||
          locatorActive || fleetHuntActive || topologyActive || linkWardriveActive ||
          linkState == kLinkDiscovering || linkState == kLinkAwaitConfirm;
 }
@@ -964,6 +985,11 @@ bool stopActiveTools() {
   if (apDoppelgangerActive) stopApDoppelganger();
   if (bleAttackActive) stopBleAttack();
   if (bleSpoofActive) stopBleSpoof();
+  if (whisperPairActive) stopWhisperPair();
+  if (airohaRaceActive) stopAirohaRace();
+  if (airTagReplayActive) stopAirTagReplay();
+  if (phantomFloodActive) stopPhantomFlood();
+  if (karmaAttackActive) stopKarmaAttack();
   if (wifiAttackActive) stopWifiAttack();
   if (droneIdActive) stopDroneId();
   if (bleBeaconActive) stopBleBeacon();
@@ -1040,6 +1066,11 @@ void handleSerial() {
   }
   if (command == 'b') scanBle();
   if (command == 'a') openAttacksMenu();
+  if (command == 'e') startKarmaAttack();
+  if (command == 'x') startWhisperPair();
+  if (command == 'y') startAirohaRace();
+  if (command == 'z') startAirTagReplay();
+  if (command == 'q') startPhantomFlood();
   if (command == 'o') startDroneIdScan();
   if (command == 'v') startBleBeaconScan();
   if (command == 's') drawSavedNetworks();

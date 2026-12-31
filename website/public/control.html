@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Angler Remote · AWOK Dual C5 Control</title>
+<title>Rhodium Remote · AWOK Dual C5 Control</title>
 <style>
   :root {
     color-scheme: dark;
@@ -396,9 +396,9 @@
   <!-- Top Header -->
   <header>
     <div class="brand">
-      <div class="brand-logo">ANGLER</div>
+      <div class="brand-logo">RHODIUM</div>
       <div>
-        <h1>Angler Remote</h1>
+        <h1>Rhodium Remote</h1>
         <div class="sub">AWOK Dual C5 · BLE Control · Multi-Node Fleet &amp; Wardrive</div>
       </div>
     </div>
@@ -747,11 +747,17 @@
         <button data-op="74" data-arg="5" class="stop">🐬 BLE Flipper</button>
         <button data-op="74" data-arg="6" class="stop">🔁 BLE Spam All</button>
         <button data-op="74" data-arg="7" class="stop">🏷 BLE FindMy Spoof</button>
+        <button data-op="74" data-arg="8" class="stop">🎧 BLE Samsung Buds</button>
         <button data-op="76" data-arg="0" class="stop">🛰 RID Spoof (BLE)</button>
         <button data-op="76" data-arg="1" class="stop">📍 iBeacon Broadcast</button>
         <button data-op="76" data-arg="2" class="stop">🔗 Eddystone-URL</button>
         <button data-op="76" data-arg="3" class="stop">🆔 Eddystone-UID</button>
         <button data-op="76" data-arg="4" class="stop">📊 Eddystone-TLM</button>
+        <button data-op="77" class="stop">🧲 Karma Attack</button>
+        <button data-op="78" class="stop">🎧 WhisperPair</button>
+        <button data-op="79" class="stop">🎵 Airoha RACE</button>
+        <button data-op="80" class="stop">🔍 AirTag Replay</button>
+        <button data-op="81" class="stop">👻 Phantom Flood</button>
       </div>
       <div class="k" style="margin-top:8px;">BLE Spam needs the Broadcaster role: use the Screen chip target (unavailable on the headless bridge). Stop everything with the Home / Idle button.</div>
     </div>
@@ -1285,12 +1291,16 @@ const TOOL_NAMES = {
   56: "Topology Map", 57: "BLE Intel", 58: "Spectrogram", 59: "Wi-Fi 6 Intel", 60: "Fleet Start", 61: "Fleet Join", 62: "Fleet Leave", 63: "Deauth Forensics",
   64: "File List", 65: "File Download", 66: "File Delete", 67: "File Abort",
   71: "AP Doppelgänger", 72: "Drone Remote ID", 73: "BLE Beacons",
-  74: "BLE Spam", 75: "Wi-Fi Advanced", 76: "BLE Spoof", 255: "Home / Idle"
+  74: "BLE Spam", 75: "Wi-Fi Advanced", 76: "BLE Spoof",
+  77: "Karma Attack", 78: "WhisperPair", 79: "Airoha RACE",
+  80: "AirTag Replay", 81: "Phantom Flood", 255: "Home / Idle"
 };
 // Status reports a View ID, while commands use opcodes.
 const STATUS_VIEW_NAMES = {
   58: "AP Doppelgänger", 59: "BLE Spam", 60: "Wi-Fi Advanced",
-  61: "Drone Remote ID", 62: "BLE Beacons", 63: "BLE Spoof"
+  61: "Drone Remote ID", 62: "BLE Beacons", 63: "BLE Spoof",
+  64: "WhisperPair", 65: "Airoha RACE", 66: "AirTag Replay",
+  67: "Phantom Flood", 68: "Karma Attack"
 };
 
 const $ = (id) => document.getElementById(id);
@@ -3435,7 +3445,7 @@ async function addEsp(){
   try {
     log("requesting device…");
     const device = await navigator.bluetooth.requestDevice({
-      filters:[{ services:[SVC] }, { namePrefix:"Angler" }, { namePrefix:"AxD" }],
+      filters:[{ services:[SVC] }, { namePrefix:"Rhodium" }, { namePrefix:"AxD" }],
       optionalServices:[SVC]
     });
     let c = conns.find(x => x.id === device.id);
@@ -3444,7 +3454,7 @@ async function addEsp(){
       setActive(c.id); updateEnabled(); renderConns();
       log(c.name + " already added; now active"); return;
     }
-    c = { id: device.id, num: ++connCounter, device, name: (device.name||"Angler") + " #" + (connCounter),
+    c = { id: device.id, num: ++connCounter, device, name: (device.name||"Rhodium") + " #" + (connCounter),
           cmdCh:null, statusCh:null, resultsCh:null, connected:false,
           nets:new Map(), selIndex:null, statuses:[{},{}] };
     device.addEventListener("gattserverdisconnected", () => onDisc(c));
@@ -3561,7 +3571,7 @@ updateEnabled(); renderConns(); renderStats(); initTopoCanvas();
 async function downloadWardriveCsv(){
   if (!wardriveRows.length){ log("no wardrive rows yet"); return; }
   const header =
-    "WigleWifi-1.6,appRelease=Angler,model=ESP32,release=2.0.0,device=Angler,display=none,board=Angler Bridge,brand=Angler\n" +
+    "WigleWifi-1.6,appRelease=Rhodium,model=ESP32,release=2.1.0,device=Rhodium,display=none,board=Rhodium Bridge,brand=Rhodium\n" +
     "MAC,SSID,AuthMode,FirstSeen,Channel,Frequency,RSSI,CurrentLatitude,CurrentLongitude,AltitudeMeters,AccuracyMeters,RCOIs,MfgrId,Type\n";
   const text = header + wardriveRows.join("\n") + "\n";
   const fname = "wardrive-" + Date.now() + ".csv";

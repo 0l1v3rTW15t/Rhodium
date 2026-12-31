@@ -193,3 +193,54 @@ Drone Remote ID against live aircraft traffic is still pending.
   Beacon/NAN Remote ID frames are not decoded by this tool.
 - BLE Spam is unavailable on the headless bridge and on observer-only builds.
 - Wi-Fi Advanced requires a target AP selected from a prior Wi-Fi Scan.
+
+## HaleHound-CYD v3.5.5 hybrid modules (2.1.0)
+
+Ported from the MIT-public HaleHound-CYD v3.5.5 source snapshot
+(`halehound-re/v355-beautified`) and reimplemented on RHODIUM's NimBLE and
+portal engines for the AWOK Dual C5. RFID is excluded by request; CC1101
+SubGHz, NRF24 2.4 GHz, Jam Detect SubGHz/2.4 GHz and Radio Test need external
+hardware the Dual C5 does not have.
+
+### Attacks → Wi-Fi Classic → Karma Attack (`karmaattack.ino`)
+Hops the 2.4 GHz channels sniffing directed probe requests, building an SSID
+pool with probe counts and probing clients. Tapping a probed SSID stops
+collection and raises an open rogue AP + captive portal with that SSID via
+`beginEvilPortalForSsid()` (portal engine, `portal_creds.csv`). Active test;
+authorized targets / consented participants only.
+
+### Attacks → BLE Exploits
+Requires the `gatt-audit` NimBLE profile on C5 screen boards for the two BLE
+Central flows; the two broadcasters need the Broadcaster role (legacy
+advertising). Both show a "not available on this build" screen on the headless
+bridge and observer-only profiles.
+
+| Tool | Tab | What it does |
+| --- | --- | --- |
+| WhisperPair | `whisperpair.ino` | Scans Fast Pair advertisers (service data `0xFE2C`), probes the Fast Pair GATT service for the KBP characteristic `fe2c1234-8366-4814-8eb0-01de32100bea`, runs four KBP request strategies (`RAW_KBP`, `WITH_SEEKER`, `RETROACTIVE`, `EXTENDED`), writes an account key (`fe2c1236-…`), reads model ID (`fe2c1233-…`), passkey/additional-data presence and firmware revision (`0x180A/0x2A26`). Two-page report + Save → `/awokxdag/whisperpair_<mac>.txt`. |
+| Airoha RACE | `airoharace.ino` | Scans named BLE audio devices, probes the Airoha RACE service (`5052494D-…`) or Sony variant (`dc405470-…`) for TX/RX characteristics, then sends RACE commands SDK version `0x0301`, BD_ADDR `0x0CD5`, build version `0x1E08` and link keys `0x0CC0`. Two-page report + Save → `/awokxdag/airoha_race_<mac>.txt`. |
+| AirTag Replay | `airtagreplay.ino` | Passive scan captures Apple Find My adverts (company `0x004C`, type `0x12` in any manufacturer-data entry) with MAC + payload; select a capture and replay it with the exact MAC and payload at a 2 s cadence. |
+| Phantom Flood | `phantomflood.ino` | Broadcasts Apple Find My OF adverts with fresh random 28-byte public keys (status byte maintained/full battery, hint byte), one every cycle. |
+
+Telemetry lines on USB serial: `$WHISPERPAIR,SCAN|PROBE|RESULT,…`,
+`$AIROHARACE,SCAN|PROBE|RESULT,…`, `$AIRTAG,TAG,…`, `$KARMA,SSID|ATTACK,…`.
+Bridge/control opcodes: 77 Karma Attack, 78 WhisperPair, 79 Airoha RACE,
+80 AirTag Replay, 81 Phantom Flood.
+
+### BLE Spam additions (`bleattack.ino`)
+Ninth profile **Samsung Buds** (Samsung EasySetup payload: company `0x0075`,
+10-byte fixed header, 20 device IDs with `0x01` separator, 10-byte tail). The
+Sour Apple action-type table was extended to 14 values and the Apple proximity
+model table to 21 model IDs from HaleHound v3.5.5.
+
+### Not included from HaleHound v3.5.5
+- RFID (Card Scanner / Reader / Clone / Key Brute Force / Emulate) — excluded
+  by request; also needs a PN532 reader.
+- 2.4 GHz NRF24 (Scanner, Spectrum, Sniffer, MouseJack, WLAN Jammer, Proto Kill,
+  BLE Jammer), SubGHz CC1101 (Replay, Brute Force, Jammer, Spectrum, Saved
+  Profile, Tesla, .Sub Read), Jam Detect SubGHz/2.4 GHz/Full Spectrum, Radio
+  Test — external radios not present on the Dual C5.
+- IoT Recon, Station Scanner, Flock You, WiFi Guardian, BLE Scanner/Sniffer,
+  BLE Beacon, EAPOL Capture, Captive Portal, Wardriving — already covered by
+  RHODIUM tools (Network Tools, Clients, Cameras, Deauth/Beacon/Advanced Watch,
+  BLE Scan/Intel, BLE Spoof, Harvester, Evil Portal, Wardrive).

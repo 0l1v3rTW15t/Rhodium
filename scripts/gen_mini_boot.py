@@ -17,7 +17,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "assets" / "angler_boot_source_mini.png"
+SRC = ROOT / "assets" / "rhodium_boot_source_mini.png"
 FIT_W, FIT_H = 96, 128  # logo box; centered on the 128x128 panel by the firmware
 
 

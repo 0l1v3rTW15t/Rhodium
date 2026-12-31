@@ -61,14 +61,14 @@ c,
                                                           ,
 ```
 
-# ANGLER
+# RHODIUM
 
-**ANGLER** is a merged ESP32 firmware built on the **AxD v1.7.9** base by
+**RHODIUM** is a merged ESP32 firmware built on the **AxD v1.7.9** base by
 dag nazty, adding active and passive tools from ESP32Marauder and
 HaleHound-CYD. It is a dual-band Wi-Fi / BLE penetration-testing toolkit for
 the ESP32-C5, with profiles for AWOK Dual C5 and NM-CYD-C5 touchscreen hardware.
 
-- **Version:** 2.0.0
+- **Version:** 2.1.0
 - **Author:** 0l1v3rTW15t
 - **Upstream base:** AxD by dag nazty (MIT)
 - **Targets:** ESP32-C5, classic ESP32, and ESP32-S3 boards listed below
@@ -90,7 +90,7 @@ both use the full 240 × 135 display. See the
 and validation status.
 
 An experimental **LILYGO T-Dongle-C5** profile adds the BLE phone bridge for
-the Cardputer. Its screen shows the ANGLER boot splash plus BLE and SD status. The 16 MB
+the Cardputer. Its screen shows the RHODIUM boot splash plus BLE and SD status. The 16 MB
 flash and PSRAM are configured in the release build;
 see the [T-Dongle-C5 bridge notes](docs/t-dongle-c5-bridge.md).
 
@@ -305,8 +305,9 @@ ASCII (SSID up to 32 bytes, WPA password 8–63 characters or empty for open Wi-
 enterprise authentication and raw 64-digit PSKs are not supported.
 
 ### Attacks (active — authorized targets only)
-The Attacks menu groups tools into **Wi-Fi Classic**, **Wi-Fi Advanced** and
-**BLE Spam**; every active test asks for confirmation when Active Confirm is on.
+The Attacks menu groups tools into **Wi-Fi Classic**, **Wi-Fi Advanced**,
+**BLE Spam**, **Broadcast**, and **BLE Exploits**; every active test asks for
+confirmation when Active Confirm is on.
 - **Deauth** — per-network from a Wi-Fi result: single AP, or multi-select
   several BSSIDs (a network's 2.4 GHz + 5 GHz radios) and round-robin across
   their channels/bands.
@@ -320,15 +321,46 @@ The Attacks menu groups tools into **Wi-Fi Classic**, **Wi-Fi Advanced** and
   portal.
 - **Probe Lure (PineAP-lite)** — scoped to the last-selected SSID: beacons that
   one network and counts probe requests naming it, logging the probing client.
+- **Karma Attack** — hops 2.4 GHz channels sniffing directed probe requests to
+  build an SSID pool (probe counts, probing clients); tapping a probed SSID
+  stops collection and raises an open rogue AP + captive portal with that SSID
+  through the Evil Portal engine (HaleHound v3.5.5 Karma port).
 - **Wi-Fi Advanced** — targeted against the AP selected in Wi-Fi Scan:
   **SAE Commit Flood** (WPA3 P-256 SAE commits via mbedtls), **Bad Msg EAPOL**
   (malformed EAPOL-Key message 1, WPA2/WPA3 variant), **Assoc Sleep** (association
   requests with the Power Management bit set), **CSA Beacon** and **Quiet Beacon**
-  (spoofed channel-switch / quiet-time beacons).
-- **BLE Spam** — BLE proximity-spam tester with 8 rotating legacy advertising
+  (spoofed channel-switch / quiet-time beacons), **Probe Flood** and
+  **Auth Flood**.
+- **BLE Spam** — BLE proximity-spam tester with 9 rotating legacy advertising
   profiles (Sour Apple, Apple Juice, SwiftPair, Samsung, Fast Pair, Flipper,
-  Spam All, FindMy Spoof). Requires the NimBLE Broadcaster role, which the
+  Spam All, FindMy Spoof, Samsung Buds EasySetup). The Sour Apple action and
+  Apple proximity model tables include the HaleHound v3.5.5 payload list.
+  Requires the NimBLE Broadcaster role, which the
   Dual C5 screen/mini profiles keep enabled; unavailable on the headless bridge.
+- **Broadcast** — BLE Spoof broadcasters: RID Spoof (BLE), iBeacon,
+  Eddystone-URL/UID/TLM.
+- **BLE Exploits** — HaleHound-CYD v3.5.5 BLE flows ported to NimBLE (BLE
+  Central is required; available on the C5 screen boards' `gatt-audit`
+  profile, not the headless bridge):
+  - **WhisperPair** (CVE-2025-36911) — scans Google Fast Pair advertisers
+    (service data `0xFE2C`), probes the Fast Pair GATT service for the
+    Key-Based Pairing characteristic (`fe2c1234-…`), then runs four KBP request
+    strategies, account-key injection, and passkey / additional-data / model-ID /
+    firmware-revision enumeration. Reports on-device and saves
+    `/awokxdag/whisperpair_<mac>.txt` on Save.
+  - **Airoha RACE** (CVE-2025-20700/20701/20702) — scans named BLE audio
+    devices, probes the Airoha (or Sony variant) RACE GATT service for its
+    TX/RX characteristics, then requests SDK version (`0x0301`), BR/EDR address
+    (`0x0CD5`), build version (`0x1E08`) and link keys (`0x0CC0`). Reports
+    on-device and saves `/awokxdag/airoha_race_<mac>.txt` on Save.
+  - **AirTag Replay** — passive scan captures Apple Find My adverts (company
+    `0x004C`, type `0x12`) with MAC and raw payload; select a capture and
+    replay it with the exact MAC and payload.
+  - **Phantom Flood** — broadcasts Apple Find My OF adverts with fresh random
+    28-byte public keys so each key appears as a new tracker.
+  RFID, CC1101 SubGHz, and NRF24 2.4 GHz modules from HaleHound are not included
+  in the hybrid firmware (RFID excluded by request; the others need external
+  radios the Dual C5 does not have).
 
 ### Monitor (defensive)
 
@@ -425,7 +457,7 @@ page; an already stopped detector shows **Back**. **Groups** returns to the pick
   tracked in [Wardriving improvements](docs/wardrive-improvement-plan.md).
 
 ### Link (two-unit)
-- **Link Mode** — pairs two ANGLER units (any mix of C5 and original 2.4 GHz
+- **Link Mode** — pairs two RHODIUM units (any mix of C5 and original 2.4 GHz
   boards, Touch or Mini) over an ESP-NOW back-channel using a display-and-confirm
   4-digit code — no typing on either board. Powers **Split Wardrive**: the pair
   divides the channels so each unit scans a different part of the spectrum and the
@@ -535,10 +567,12 @@ Network Tools: Connection | Hosts | Services | Results & Upload
   Results & Upload: Last hosts | Last services | Wardrive Upload
   (host/service pages are retained; leaving Network Tools disconnects)
 
-Attacks:      Wi-Fi Classic | Wi-Fi Advanced | BLE Spam
-  Wi-Fi Classic:  Beacon Flood | Evil Portal | Evil Twin | Probe Lure
-  Wi-Fi Advanced: SAE Commit Flood | Bad Msg EAPOL | Assoc Sleep | CSA Beacon | Quiet Beacon
-  BLE Spam:       8 proximity advertiser profiles (2 pages)
+Attacks:      Wi-Fi Classic | Wi-Fi Advanced | BLE Spam | Broadcast | BLE Exploits
+  Wi-Fi Classic:  Beacon Flood | Evil Portal | Evil Twin | Probe Lure | Karma Attack
+  Wi-Fi Advanced: SAE Commit Flood | Bad Msg EAPOL | Assoc Sleep | CSA Beacon | Quiet Beacon | Probe Flood | Auth Flood
+  BLE Spam:       9 proximity advertiser profiles (3 pages)
+  Broadcast:      RID Spoof (BLE) | iBeacon Broadcast | Eddystone-URL/UID/TLM
+  BLE Exploits:   WhisperPair | Airoha RACE | AirTag Replay | Phantom Flood
               (Deauth / Handshake launch from a scanned Wi-Fi result)
 
 Monitor:      Wi-Fi | Bluetooth | Advanced
@@ -570,8 +604,9 @@ Settings:     Display | GPS & Time | Behavior | Diagnostics
 `w` Wi-Fi scan · `c` channel map · `b` BLE scan · `p` clients · `k` packet
 monitor · `m` deauth watch · `g` GPS screen · `n` Link mode · `u` cycle GPS baud
 · `r` toggle raw NMEA echo · `s` saved · `t` settings · `d` retry SD · `a`
-Attacks menu · `o` Drone Remote ID scan · `v` BLE Beacons scan · `h` home
-(also stops any running tool).
+Attacks menu · `o` Drone Remote ID scan · `v` BLE Beacons scan · `e` Karma
+Attack · `x` WhisperPair · `y` Airoha RACE · `z` AirTag Replay · `q` Phantom
+Flood · `h` home (also stops any running tool).
 
 Send `i` for a USB health report. It shows the board,
 firmware version and build ID, uptime, last reset reason, memory, SD mount state, and GPS
@@ -615,6 +650,8 @@ works without a card, and readable snapshots mirror to:
 | `ap_doppelganger.csv` | Selected-AP beacon clock evidence and possible concurrent-transmitter alerts (ESP32-C5) |
 | `drone_remote_id.csv` | Drone Remote ID (ASTM F3411 BLE) decoded records |
 | `ble_beacons.csv` | iBeacon / Eddystone / Find My beacon records |
+| `whisperpair_<mac>.txt` | WhisperPair attack report / KBP + account-key intel |
+| `airoha_race_<mac>.txt` | Airoha RACE intel report / link key material |
 
 The camera and BLE-spam watches are live-view only.
 
@@ -702,7 +739,7 @@ python3 scripts/flash_firmware.py dual-esp32-touch-v1
 python3 scripts/flash_firmware.py dual-esp32-touch-bridge-v1
 ```
 
-The bridge advertises as **`Angler-Bridge`** over BLE. Open the control page —
+The bridge advertises as **`Rhodium-Bridge`** over BLE. Open the control page —
 `website/public/control.html` (or serve the built site) — in **Bluefy** on iOS or **Chrome** on Android
 (Safari has no Web Bluetooth), tap **Connect**, then pick a **Target chip**:
 
@@ -814,10 +851,10 @@ for pin mapping, controls, recovery, and measured results.
 
 ### Cardputer + LILYGO T-Dongle-C5 phone bridge (experimental)
 
-The T-Dongle-C5 runs the headless `Angler-Bridge` BLE service. The phone control
+The T-Dongle-C5 runs the headless `Rhodium-Bridge` BLE service. The phone control
 page can target **This bridge** for tools on the dongle or **Screen chip** to
 relay commands to the Cardputer over ESP-NOW. The dongle has 16 MB flash and
-8 MB PSRAM; its onboard screen shows the ANGLER boot splash and bridge status.
+8 MB PSRAM; its onboard screen shows the RHODIUM boot splash and bridge status.
 
 ```bash
 python3 scripts/build_firmware.py lilygo-t-dongle-c5-bridge
@@ -845,7 +882,7 @@ python3 scripts/build_firmware.py dual-esp32-mini-bridge-v1
 
 Each classic Touch/Mini revision has a matching `*-bridge-v1`, `*-bridge-v2`,
 or `*-bridge-v3` artifact. These headless builds preserve the selected board's
-GPS/SD wiring, expose the same `Angler-Bridge` BLE service as the C5 bridge, and
+GPS/SD wiring, expose the same `Rhodium-Bridge` BLE service as the C5 bridge, and
 relay only across the classic ESP32's supported 2.4 GHz channels.
 
 ## Hardware map (Dual C5 Touch)
@@ -1025,6 +1062,14 @@ without it. Thanks to:
   handling ideas informed AxD's wardrive reliability changes. AxD's implementation
   is independent; Quartermaster's current code is GPL-3.0. See the
   [third-party references](THIRD_PARTY_NOTICES.md) for details.
+- **[HaleHound-CYD](https://github.com/JesseCHale/HaleHound-CYD)** by
+  **Jesse C. Hale** — the v3.5.5 public source snapshot (MIT, fork
+  `Git-Jay13/HaleHound-CYD`) is the reference for the hybrid modules in this
+  release: WhisperPair (`bluetooth_attacks.cpp`), Airoha RACE
+  (`airoha_race.cpp`), AirTag Replay, Phantom Flood, Karma Attack
+  (`karma_attack.cpp`), and the BLE Spoofer Apple/Samsung Buds payload tables.
+  Those flows were reimplemented on NimBLE and the RHODIUM portal engine for the
+  Dual C5; RFID, CC1101 SubGHz and NRF24 features are not included.
 - The libraries this firmware builds on: **Adafruit GFX**, **Adafruit ILI9341**,
   **Adafruit ST7735 and ST7789**, **Adafruit BusIO**, **NimBLE-Arduino**,
   **XPT2046_Touchscreen**, and **TinyGPSPlus** — each under its own license.
