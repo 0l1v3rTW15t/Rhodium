@@ -154,6 +154,14 @@ wrote `/awokxdag/drone_remote_id.csv`; `v` decoded four live Find My beacons,
 streamed `$BLEBEACON` lines, and wrote `/awokxdag/ble_beacons.csv`; `a` opened
 the new Attacks menu.
 
+The bridge opcodes were smoke-tested on the Screen chip with `$CMD` after
+flashing build `e8cd31334efe` (`dual-c5-touch`): `72` / `255` started and stopped
+Drone Remote ID, `73` / `255` decoded 5 live Find My beacons and wrote
+`/awokxdag/ble_beacons.csv`, `74` / `255` started BLE Spam (Sour Apple; 24
+advertisements) and stopped it, and `75` reported "no target AP selected"
+without transmitting. The matching `dual-c5-bridge` package for `e8cd31334efe`
+is built in `build/dual-c5-bridge-1.7.9/` for the next cable swap.
+
 Interactive touch testing of the BLE Spam profiles, Wi-Fi Advanced modes, and
 Drone Remote ID against live aircraft traffic is still pending.
 

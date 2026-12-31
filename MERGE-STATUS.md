@@ -60,6 +60,18 @@ Both chips on the AWOK Dual C5 were flashed with the merged build
   and wrote `/awokxdag/drone_remote_id.csv` (0 rows at the time); `v`
   started/stopped BLE Beacons, decoded 4 live Find My beacons and wrote
   `/awokxdag/ble_beacons.csv` (4 rows); `a` opened the new Attacks menu.
+- **Bridge opcode smoke test** (`$CMD` on the Screen chip, build
+  `e8cd31334efe` / commit `e8cd313`): `72`/`255` Drone Remote ID started/stopped
+  and wrote CSV; `73`/`255` BLE Beacons decoded 5 live Find My beacons and wrote
+  CSV; `74`/`255` BLE Spam (Sour Apple) started and sent 24 advertisements;
+  `75` reported "no target AP selected" without transmitting. The Screen chip
+  runs `e8cd31334efe`; the bridge chip still runs `ea4ca75607d3` (the matching
+  `dual-c5-bridge` package for `e8cd31334efe` is built in
+  `build/dual-c5-bridge-1.7.9/`, ready for the next cable swap).
+- **Committed and pushed**: private GitHub repo
+  `https://github.com/0l1v3rTW15t/awokxdag` (`origin`), upstream
+  `dagnazty/awokxdag` kept as `upstream`. Commits `9a9b94e`, `28833b5`
+  (MERGE-STATUS), `e8cd313` (bridge opcodes + control page), plus a docs commit.
 - Interactive touch tests of the Attacks groups (BLE Spam, Wi-Fi Advanced) and
   Drone Remote ID with live drones are still for on-device testing.
 
@@ -67,9 +79,8 @@ Both chips on the AWOK Dual C5 were flashed with the merged build
 
 - On-device touch/menu testing of the new active tools (BLE Spam profiles,
   Wi-Fi Advanced modes) and Drone Remote ID with real aircraft traffic.
-- Optional: bridge opcode exposure for the new tools (`link_protocol.h` only has
-  the new telemetry sources; the phone control page does not start them yet).
-- Nothing committed; working tree left dirty for review.
+- Reflash the bridge chip with the `e8cd313` `dual-c5-bridge` package (needs
+  cable swap to orange port) so bridge-target opcodes 72–75 work locally there.
 
 ## Reference sources / notes
 
