@@ -35,7 +35,9 @@ config `~/.arduino15/arduino-cli.yaml`).
   `$CMD,255,0` stopped it cleanly with audit log entries. The bridge chip
   (orange port, MAC `…10:8c`) was then flashed with `build/dual-c5-bridge-2.0.0`
   (build `53fed0c678a2_86eba3f32bac`); boot log reports `ANGLER 2.0.0`,
-  `Dual C5 Bridge`, and BLE GATT server up as `Angler-Bridge`.
+  `Dual C5 Bridge`, and BLE GATT server up as `Angler-Bridge`. The Screen chip
+  was later re-flashed with build `a423d9305f57_4c7bedb8db2b` (240×240 colour
+  logo boot splash); boot log clean through `[memory] ready`.
 
 ## Original merge notes (first pass)
 
