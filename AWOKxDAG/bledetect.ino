@@ -87,7 +87,7 @@ void drawBleDetect() {
   display.print(bleDetectAlert ? "SPAM SEEN" : "CLEAR");
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(90));
   display.printf("Spam adverts/win: %lu",
                  static_cast<unsigned long>(bleDetectRate));

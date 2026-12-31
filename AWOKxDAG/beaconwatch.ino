@@ -81,7 +81,7 @@ void drawBeaconWatch() {
   display.print(beaconWatchAlert ? "FLOOD" : "CLEAR");
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(90));
   display.printf("Distinct APs/win: %lu%s",
                  static_cast<unsigned long>(beaconWatchRate),

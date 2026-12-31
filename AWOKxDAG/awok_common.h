@@ -605,16 +605,16 @@ struct AdvancedBleFingerprint {
   bool alerted = false;
 };
 
-// Angler "abyssal" palette: deep navy canvas, slate panels, bioluminescent
-// aqua accent, mint good, amber warn, coral-crimson danger.
-constexpr uint16_t kBackground = 0x0043;  // #060B18
-constexpr uint16_t kForeground = ILI9341_WHITE;
-constexpr uint16_t kPanel = 0x10E6;       // #101C33
-constexpr uint16_t kAccent = 0x269D;      // #22D3EE
-constexpr uint16_t kMuted = 0x9537;       // #93A4B8
-constexpr uint16_t kGood = 0x3693;        // #34D399
-constexpr uint16_t kWarn = 0xFDE4;        // #FBBF24
-constexpr uint16_t kBad = 0xFA6D;         // #FF4D6D
+// ANGLER green-on-black palette: black canvas, neon-green text, purple borders.
+constexpr uint16_t kBackground = ILI9341_BLACK;  // #000000
+constexpr uint16_t kForeground = 0x07EC;        // #00FF66 (neon green text)
+constexpr uint16_t kPanel = 0x1044;             // #160A24 (dim purple card fill)
+constexpr uint16_t kAccent = 0x07EC;            // #00FF66 (green text accent)
+constexpr uint16_t kBorder = 0xAABE;            // #A855F7 (purple buttons/cards)
+constexpr uint16_t kMuted = 0x062D;             // #00C46A (dim green secondary text)
+constexpr uint16_t kGood = 0x3FE2;              // #39FF14 (bright green good)
+constexpr uint16_t kWarn = 0xFDE4;              // #FBBF24
+constexpr uint16_t kBad = 0xFA6D;               // #FF4D6D
 
 static inline uint16_t rgb565(uint8_t r, uint8_t g, uint8_t b) {
   return static_cast<uint16_t>(((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3));

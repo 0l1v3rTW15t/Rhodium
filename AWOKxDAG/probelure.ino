@@ -98,7 +98,7 @@ void drawProbeLure() {
   display.print(probeLureActive ? "LURING" : "IDLE");
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(90));
   display.printf("Channel: %d", static_cast<int>(lureChannel));
   display.setCursor(scaleX(6), scaleY(104));

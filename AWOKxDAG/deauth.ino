@@ -91,7 +91,7 @@ void drawDeauthMonitor() {
   display.print(total ? "ATTACK SEEN" : "ALL CLEAR");
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(84));
   display.printf("Deauth frames:   %lu",
                  static_cast<unsigned long>(deauthFrameCount));
@@ -112,7 +112,7 @@ void drawDeauthMonitor() {
   display.setTextColor(kAccent, kBackground);
   display.setCursor(scaleX(6), scaleY(156));
   display.print("LAST OFFENDING FRAME");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   if (haveDeauthHit) {
     display.setCursor(scaleX(6), scaleY(172));
     display.print("Src:   ");
@@ -280,7 +280,7 @@ void drawDeauthSelect() {
   for (int i = 0; i < rows; ++i) {
     const int y = 48 + i * 22;
     const bool selected = isDeauthTarget(wifiEntries[i]);
-    display.setTextColor(selected ? kBad : ILI9341_WHITE, kBackground);
+    display.setTextColor(selected ? kBad : kForeground, kBackground);
     display.setCursor(scaleX(5), scaleY(y));
     display.print(selected ? "[x] " : "[ ] ");
     display.print(clipped(
@@ -333,7 +333,7 @@ void drawDeauthAttack() {
   for (int i = 0; i < rows; ++i) {
     const int y = 48 + i * 13;
     const bool current = deauthAttackActive && i == deauthTargetCursor;
-    display.setTextColor(current ? kBad : ILI9341_WHITE, kBackground);
+    display.setTextColor(current ? kBad : kForeground, kBackground);
     display.setCursor(scaleX(6), scaleY(y));
     display.printf("ch%-3d %sG  %s", static_cast<int>(deauthTargets[i].channel),
                    bandLabel(deauthTargets[i].channel),
@@ -355,7 +355,7 @@ void drawDeauthAttack() {
   display.print(deauthAttackActive ? "TRANSMITTING" : "IDLE");
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(150));
   display.printf("Frames sent: %lu",
                  static_cast<unsigned long>(deauthFramesSent));

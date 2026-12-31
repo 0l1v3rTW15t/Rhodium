@@ -96,7 +96,7 @@ void drawPacketMon() {
   display.printf("%lu pkts", static_cast<unsigned long>(pktTotal));
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(90));
   display.printf("Mgmt: %lu", static_cast<unsigned long>(pktMgmt));
   display.setCursor(scaleX(6), scaleY(104));

@@ -785,9 +785,9 @@ void drawGps() {
   display.dashboardLine(0, gpsReceptionLabel(), fix ? kGood : kWarn);
   display.dashboardLine(1, (local.length() == 19 ? local.substring(11) + " local" : "Time: waiting GPS").c_str(), kAccent);
   display.dashboardLine(2, gpsTimezoneLabel().c_str(), kMuted);
-  display.dashboardLine(3, (fix ? "Lat " + String(gps.location.lat(), 6) : "Lat --").c_str(), ILI9341_WHITE);
-  display.dashboardLine(4, (fix ? "Lon " + String(gps.location.lng(), 6) : "Lon --").c_str(), ILI9341_WHITE);
-  display.dashboardLine(5, ("Speed " + speed).c_str(), ILI9341_WHITE);
+  display.dashboardLine(3, (fix ? "Lat " + String(gps.location.lat(), 6) : "Lat --").c_str(), kForeground);
+  display.dashboardLine(4, (fix ? "Lon " + String(gps.location.lng(), 6) : "Lon --").c_str(), kForeground);
+  display.dashboardLine(5, ("Speed " + speed).c_str(), kForeground);
   display.dashboardLine(6, ("Alt " + altitude).c_str(), kMuted);
   display.dashboardLine(7, ("Satellites " + sats).c_str(), kMuted);
   display.dashboardLine(8, ("HDOP " + hdop).c_str(), kMuted);
@@ -797,16 +797,16 @@ void drawGps() {
 #else
   display.setTextSize(2); display.setTextColor(fix ? kGood : kWarn, kBackground);
   display.setCursor(scaleX(8), scaleY(52)); display.print(gpsReceptionLabel());
-  display.setTextSize(1); display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextSize(1); display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(8), scaleY(88)); display.print("Satellites: " + sats + "   HDOP: " + hdop);
   display.setCursor(scaleX(8), scaleY(106)); display.print("Speed: " + speed + "   Alt: " + altitude);
   display.setTextColor(kAccent, kBackground);
   display.setCursor(scaleX(8), scaleY(134)); display.print("LOCAL TIME");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(8), scaleY(148)); display.print(local);
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(8), scaleY(162)); display.print(gpsTimezoneLabel());
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(8), scaleY(190)); display.print(fix ? "Lat: " + String(gps.location.lat(), 6) : "Lat: -- (waiting for fix)");
   display.setCursor(scaleX(8), scaleY(204)); display.print(fix ? "Lon: " + String(gps.location.lng(), 6) : "Lon: -- (waiting for fix)");
   drawSmallButton(8, 228, 224, 42, "Diagnostics", kAccent);
@@ -824,7 +824,7 @@ void drawGpsDiagnostics() {
   const uint32_t passedHere = passed >= gpsBaudBaselinePassed ? passed - gpsBaudBaselinePassed : passed;
   display.setTextSize(1); display.setTextColor(kAccent, kBackground);
   display.setCursor(scaleX(8), scaleY(50)); display.print(gpsReceptionLabel());
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(8), scaleY(68)); display.printf("UART%d  RX %d  TX %d", AwokPins::kGpsUart, AwokPins::kGpsRx, AwokPins::kGpsTx);
   display.setCursor(scaleX(8), scaleY(84)); display.printf("Chars %lu | valid %lu", (unsigned long)gps.charsProcessed(), (unsigned long)passed);
   display.setCursor(scaleX(8), scaleY(100)); display.printf("This baud %lu | bad %lu", (unsigned long)passedHere, (unsigned long)gps.failedChecksum());
@@ -930,7 +930,7 @@ void drawWardriveTile(int x, int y, const char* label, uint32_t value) {
   display.fillRoundRect(scaleX(x), scaleY(y), scaleX(111), scaleY(52), 5, kPanel);
   display.setTextSize(1); display.setTextColor(kMuted, kPanel);
   display.setCursor(scaleX(x + 7), scaleY(y + 6)); display.print(label);
-  display.setTextSize(value > 999999 ? 1 : 2); display.setTextColor(ILI9341_WHITE, kPanel);
+  display.setTextSize(value > 999999 ? 1 : 2); display.setTextColor(kForeground, kPanel);
   display.setCursor(scaleX(x + 7), scaleY(y + 24)); display.print(value);
 }
 
@@ -948,9 +948,9 @@ void drawWardriveDashboardBody(const String& context) {
   display.dashboardLine(1, (local.length() == 19 ? local.substring(11) + " local" : "Time: waiting GPS").c_str(), kAccent);
   char line[48];
   snprintf(line, sizeof(line), "WiFi %lu BLE %lu", (unsigned long)wardriveNetworks, (unsigned long)wardriveBleCount);
-  display.dashboardLine(2, line, ILI9341_WHITE);
+  display.dashboardLine(2, line, kForeground);
   snprintf(line, sizeof(line), "%s %.2fkm", wardriveElapsedText().c_str(), wardriveStats.distanceM / 1000.0);
-  display.dashboardLine(3, line, ILI9341_WHITE);
+  display.dashboardLine(3, line, kForeground);
   const char* gpsSource = gpsHasFix() ? "local" : "none";
   snprintf(line, sizeof(line), "GPS %s | %d sat", gpsSource, gpsSats());
   display.dashboardLine(4, line, gpsHasFix() ? kGood : kWarn);
@@ -978,13 +978,13 @@ void drawWardriveDashboardBody(const String& context) {
 #else
   display.setTextSize(1); display.setTextColor(statusColor, kBackground);
   display.setCursor(scaleX(6), scaleY(49)); display.print(wardriveRecordingLabel());
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(65)); display.print(local);
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(79)); display.print(gpsTimezoneLabel());
   drawWardriveTile(6, 94, "WI-FI", wardriveNetworks);
   drawWardriveTile(123, 94, "BLE", wardriveBleCount);
-  display.setTextSize(1); display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextSize(1); display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(156));
   display.printf("%s  %.2f km  %lu/min", wardriveElapsedText().c_str(), wardriveStats.distanceM / 1000.0,
                  (unsigned long)wardriveStats.perMinute());

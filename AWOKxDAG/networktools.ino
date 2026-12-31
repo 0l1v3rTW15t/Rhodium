@@ -231,7 +231,7 @@ bool netHostSelectionValid(int index) {
 void netCard(int row, const String& title, const String& detail) {
   const int y = 58 + row * 50;
 #ifdef AWOK_MINI_DISPLAY
-  display.button(8, y, 224, 44, title.c_str(), kAccent);  // selectable line
+  display.button(8, y, 224, 44, title.c_str(), kBorder);  // selectable line
   if (detail.length()) {
     display.setTextSize(1);
     display.setTextColor(kMuted, kBackground);
@@ -239,9 +239,9 @@ void netCard(int row, const String& title, const String& detail) {
     display.print(detail);
   }
 #else
-  display.drawRoundRect(scaleX(8), scaleY(y), scaleX(224), scaleY(44), 5, kAccent);
+  display.drawRoundRect(scaleX(8), scaleY(y), scaleX(224), scaleY(44), 5, kBorder);
   display.setTextSize(title.length() <= 17 ? 2 : 1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(16), scaleY(y + 5)); display.print(clipped(title, 34));
   display.setTextSize(1); display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(16), scaleY(y + 29)); display.print(clipped(detail, 34));
@@ -355,10 +355,10 @@ void drawNetworkEditor() {
   display.fillScreen(kBackground);
   drawHeader(netEditPassword ? "PASSWORD" : "NETWORK SSID", "Repeat tap: cycle   # next letter");
   display.fillRoundRect(scaleX(6), scaleY(45), scaleX(228), scaleY(28), 5, kPanel);
-  display.drawRoundRect(scaleX(6), scaleY(45), scaleX(228), scaleY(28), 5, kAccent);
+  display.drawRoundRect(scaleX(6), scaleY(45), scaleX(228), scaleY(28), 5, kBorder);
   display.setTextWrap(false);
   display.setTextSize(2);
-  display.setTextColor(ILI9341_WHITE, kPanel);
+  display.setTextColor(kForeground, kPanel);
   display.setCursor(scaleX(12), scaleY(51));
   // Show the tail rather than clipping the new characters off the right.
   if (preview.length() > 17) preview = preview.substring(preview.length() - 17);
@@ -380,14 +380,13 @@ void drawNetworkEditor() {
     const int kx = scaleX(key.x), ky = scaleY(key.y);
     const int kw = scaleX(key.x + key.w) - kx, kh = scaleY(key.y + key.h) - ky;
     const uint16_t color = key.action == AwokKeyboard::Done ? kGood :
-        key.action == AwokKeyboard::Delete ? kWarn :
-        key.action == AwokKeyboard::Cancel ? kMuted : kAccent;
+        key.action == AwokKeyboard::Delete ? kWarn : kBorder;
     display.fillRoundRect(kx, ky, kw, kh, 3, kPanel);
     display.drawRoundRect(kx, ky, kw, kh, 3, color);
     const bool group = key.sublabel[0];
     const int size = strlen(key.label) == 1 ? 2 : 1;
     display.setTextSize(size);
-    display.setTextColor(ILI9341_WHITE, kPanel);
+    display.setTextColor(kForeground, kPanel);
     display.setCursor(kx + (kw - int(strlen(key.label)) * 6 * size) / 2,
                       ky + (group ? scaleY(4) : (kh - 8 * size) / 2));
     display.print(key.label);

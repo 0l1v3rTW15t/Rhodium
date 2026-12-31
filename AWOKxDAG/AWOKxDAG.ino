@@ -755,13 +755,14 @@ bool toggleSavedNetwork(const WifiEntry& entry) {
 
 void drawButton(int x, int y, int w, int h, const String& label,
                 uint16_t outline) {
+  if (outline == kAccent || outline == kMuted) outline = kBorder;
 #ifdef AWOK_MINI_DISPLAY
   display.button(x, y, w, h, label.c_str(), outline);
   return;
 #endif
   x = scaleX(x); y = scaleY(y); w = scaleX(w); h = scaleY(h);
   display.drawRoundRect(x, y, w, h, 6, outline);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setTextSize(2);
   int16_t x1;
   int16_t y1;
@@ -777,13 +778,14 @@ void drawHeader(const String& title, const String& detail) {
   display.header(title.c_str(), detail.c_str());
   return;
 #endif
-  display.fillRect(0, 0, kScreenWidth, kHeaderHeight, kPanel);
-  display.setTextColor(kAccent, kPanel);
+  display.fillRect(0, 0, kScreenWidth, kHeaderHeight, kBackground);
+  display.drawFastHLine(0, kHeaderHeight - 1, kScreenWidth, kBorder);
+  display.setTextColor(kAccent, kBackground);
   display.setTextSize(2);
   display.setCursor(scaleX(8), scaleY(7));
   display.print(title);
   if (detail.length()) {
-    display.setTextColor(ILI9341_WHITE, kPanel);
+    display.setTextColor(kForeground, kBackground);
     display.setTextSize(1);
     display.setCursor(scaleX(8), scaleY(29));
     display.print(clipped(detail, 34));
@@ -793,7 +795,7 @@ void drawHeader(const String& title, const String& detail) {
       gpsHasFix() ? kGood
                   : (gpsCharsProcessed() > 10 ? kWarn : kMuted);
   display.fillCircle(scaleX(224), scaleY(10), 4, gpsColor);
-  display.setTextColor(gpsColor, kPanel);
+  display.setTextColor(gpsColor, kBackground);
   display.setTextSize(1);
   display.setCursor(scaleX(202), scaleY(7));
   display.print("GPS");
@@ -808,13 +810,14 @@ void drawFooter(const char* leftLabel, const char* rightLabel) {
 
 void drawSmallButton(int x, int y, int w, int h, const String& label,
                      uint16_t outline) {
+  if (outline == kAccent || outline == kMuted) outline = kBorder;
 #ifdef AWOK_MINI_DISPLAY
   display.button(x, y, w, h, label.c_str(), outline);
   return;
 #endif
   x = scaleX(x); y = scaleY(y); w = scaleX(w); h = scaleY(h);
   display.drawRoundRect(x, y, w, h, 5, outline);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setTextSize(1);
   int16_t x1;
   int16_t y1;
@@ -870,6 +873,7 @@ constexpr int kMenuCardHeight = 44;
 // card's top; `outline` colors the border (kAccent normally, kGood when active,
 // kBad for destructive entries).
 void drawMenuCard(int y, const String& title, const String& detail, uint16_t outline) {
+  if (outline == kAccent || outline == kMuted || outline == kPanel) outline = kBorder;
 #ifdef AWOK_MINI_DISPLAY
   // Mini: the category is the only selectable line (gets the ">" marker); the
   // description is a separate, unmarked muted line beneath it so the two are
@@ -884,7 +888,7 @@ void drawMenuCard(int y, const String& title, const String& detail, uint16_t out
 #else
   display.drawRoundRect(scaleX(8), scaleY(y), scaleX(224), scaleY(kMenuCardHeight), 5, outline);
   display.setTextSize(title.length() <= 17 ? 2 : 1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(16), scaleY(y + 5));
   display.print(clipped(title, 34));
   display.setTextSize(1);
@@ -951,7 +955,7 @@ void drawAboutPage() {
   display.setCursor(scaleX(6), scaleY(52));
   display.print(kProductName);
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(80));
   display.print(kTagline);
   display.setCursor(scaleX(6), scaleY(92));
@@ -960,12 +964,12 @@ void drawAboutPage() {
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(116));
   display.print("Author:  ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.print(kAuthor);
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(130));
   display.print("Version: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.print(kVersion);
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(144));
@@ -1062,8 +1066,8 @@ void drawHome() {
   // Standard paging: Prev on earlier pages, Next while more pages remain. The
   // firmware version fills the slot that has no page to move toward.
 #ifdef AWOK_MINI_DISPLAY
-  if (homePage > 0) display.button(4, 284, 106, 30, "Prev", kMuted);
-  if (homePage + 1 < pages) display.button(128, 284, 106, 30, "Next", kAccent);
+  if (homePage > 0) display.button(4, 284, 106, 30, "Prev", kBorder);
+  if (homePage + 1 < pages) display.button(128, 284, 106, 30, "Next", kBorder);
 #else
   drawFooter(homePage > 0 ? "Prev" : kVersion,
              homePage + 1 < pages ? "Next" : kVersion);
@@ -1232,13 +1236,13 @@ void drawBleDetail() {
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(50));
   display.print("Address: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.print(selectedBle.address);
 
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(66));
   display.print("Type: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.print(bleAddressTypeLabel(selectedBle.addressType));
 
   display.setTextColor(kMuted, kBackground);
@@ -1262,7 +1266,7 @@ void drawBleDetail() {
   display.setTextColor(kAccent, kBackground);
   display.setCursor(scaleX(6), scaleY(153));
   display.print("MANUFACTURER");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(169));
   if (selectedBle.manufacturerId >= 0) {
     display.printf("Company ID: 0x%04lX",
@@ -1280,7 +1284,7 @@ void drawBleDetail() {
   display.setTextColor(kAccent, kBackground);
   display.setCursor(scaleX(6), scaleY(205));
   display.print("SERVICE UUIDS");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(221));
   if (selectedBle.serviceUuids.length()) {
     display.print(clipped(selectedBle.serviceUuids, 37));
@@ -1361,7 +1365,7 @@ void drawChannelMap() {
     return;
   }
 
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(5), scaleY(49));
   display.print("2.4 GHz access points per channel");
   int maximum24 = 1;
@@ -1381,7 +1385,7 @@ void drawChannelMap() {
     display.print(channel);
   }
 
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(5), scaleY(151));
   if (!AwokPins::kDualBand) {
     display.print("This board supports 2.4 GHz only");
@@ -1521,12 +1525,12 @@ void drawWifiAudit() {
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(49));
   display.print("BSSID: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.print(selectedWifi.bssid.length() ? selectedWifi.bssid : "unknown");
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(64));
   display.print("Security: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.print(authLongLabel(selectedWifi.auth));
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(79));
@@ -1578,7 +1582,7 @@ void drawWifiAudit() {
   // Fill the line after the label, then wrap the remainder underneath.
   const String rec = auditRecommendation(selectedWifi);
   const int firstCap = max(1, charsForWidth(6) - 11);  // "RECOMMEND: " = 11 chars
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   if (static_cast<int>(rec.length()) <= firstCap) {
     display.print(rec);
   } else {
@@ -1588,7 +1592,7 @@ void drawWifiAudit() {
     display.print(rec.substring(0, brk));
     int rest = brk;
     while (rest < static_cast<int>(rec.length()) && rec.charAt(rest) == ' ') ++rest;
-    drawWrappedText(6, 233, ILI9341_WHITE, rec.substring(rest), 1, 9);
+    drawWrappedText(6, 233, kForeground, rec.substring(rest), 1, 9);
   }
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(242));
@@ -1676,7 +1680,7 @@ void drawWifiSignalMonitor() {
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(49));
   display.print("BSSID: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.print(selectedWifi.bssid);
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(64));

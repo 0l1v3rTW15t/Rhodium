@@ -104,7 +104,7 @@ void drawFilesManager() {
   if (fileViewMode == 2) {
     drawHeader(fileConfirmDelete ? "DELETE FILE?" : "FILE DETAILS", fileConfirmDelete ? "permanent removal from SD" : "Captures / selected file");
     const String name = fileBaseName(fileRows[fileSelected].name);
-    display.setTextSize(1); display.setTextColor(ILI9341_WHITE, kBackground);
+    display.setTextSize(1); display.setTextColor(kForeground, kBackground);
     for (int line = 0; line < 4 && line * 37 < int(name.length()); ++line) {
       display.setCursor(scaleX(8), scaleY(50 + line * 12));
       display.print(line == 3 ? clipped(name.substring(line * 37), 37) : name.substring(line * 37, (line + 1) * 37));
@@ -138,10 +138,10 @@ void drawFilesManager() {
     const String name = fileBaseName(fileRows[idx].name);
 #ifdef AWOK_MINI_DISPLAY
     display.button(8, y, 224, kFileCardHeight,
-        (name + " | " + fileSizeLabel(fileRows[idx].size)).c_str(), kAccent);
+        (name + " | " + fileSizeLabel(fileRows[idx].size)).c_str(), kBorder);
 #else
-    display.drawRoundRect(scaleX(8), scaleY(y), scaleX(224), scaleY(kFileCardHeight), 4, kPanel);
-    display.setTextSize(1); display.setTextColor(ILI9341_WHITE, kBackground);
+    display.drawRoundRect(scaleX(8), scaleY(y), scaleX(224), scaleY(kFileCardHeight), 4, kBorder);
+    display.setTextSize(1); display.setTextColor(kForeground, kBackground);
     display.setCursor(scaleX(16), scaleY(y + 7)); display.print(clipped(name, 34));
     display.setTextColor(kMuted, kBackground); display.setCursor(scaleX(16), scaleY(y + 24));
     display.print(fileSizeLabel(fileRows[idx].size) + " | " + kFileFilters[fileKind(name)]);

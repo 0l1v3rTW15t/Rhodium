@@ -1858,7 +1858,7 @@ void drawFleetMenu() {
   currentView = View::kLinkWardrive;
   display.fillScreen(kBackground);
   drawHeader("FLEET", linkEspNowReady ? "choose a role" : "ESP-NOW unavailable");
-  display.setTextSize(1); display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextSize(1); display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(8), scaleY(52)); display.print("One coordinator owns the merged CSV.");
   display.setCursor(scaleX(8), scaleY(66)); display.print("Workers share Wi-Fi / BLE scanning.");
   drawSmallButton(8, 100, 224, 44, "Start as coordinator", kAccent);
@@ -1885,7 +1885,7 @@ void drawFleetStatus() {
     display.setCursor(scaleX(6), scaleY(60));
     display.print("LISTENING");
     display.setTextSize(1);
-    display.setTextColor(ILI9341_WHITE, kBackground);
+    display.setTextColor(kForeground, kBackground);
     display.setCursor(scaleX(6), scaleY(96));
     display.print("Waiting for a coordinator invite.");
     display.setCursor(scaleX(6), scaleY(108));
@@ -1913,14 +1913,14 @@ void drawFleetStatus() {
   display.setCursor(scaleX(120), scaleY(52));
   display.print(fleetWardriveOn ? (wardriveStorageState() == 3 ? "SD ERROR" :
                  fleetCoordinator && !gpsHasFix() ? "WAIT GPS" : "RUNNING") : "READY");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(120), scaleY(68));
   display.printf("Nodes: %d", fleetMemberCount);
 
   int y = 92;
   for (int i = 0; i < fleetMemberCount && i < kFleetMaxNodes; ++i) {
     const bool me = (i == fleetMyIndex);
-    display.setTextColor(me ? ILI9341_WHITE : kMuted, kBackground);
+    display.setTextColor(me ? kForeground : kMuted, kBackground);
     display.setCursor(scaleX(6), scaleY(y));
     display.printf("M%d %-5s %02x%02x %lu%s", i, fleetRoleLabel(i),
                    fleetMembers[i].mac[4], fleetMembers[i].mac[5],
@@ -1934,7 +1934,7 @@ void drawFleetStatus() {
   display.printf("Agg: %lu wifi  %lu ble",
                  static_cast<unsigned long>(wardriveNetworks),
                  static_cast<unsigned long>(wardriveBleCount));
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(186)); display.print(gpsTimestamp());
   display.setCursor(scaleX(6), scaleY(200));
   display.printf("%s %.2fkm %lu/min", wardriveElapsedText().c_str(), wardriveStats.distanceM / 1000.0,
@@ -2023,7 +2023,7 @@ void drawLinkWardrive() {
     display.setCursor(scaleX(6), scaleY(60));
     display.print("PAIRING...");
     display.setTextSize(1);
-    display.setTextColor(ILI9341_WHITE, kBackground);
+    display.setTextColor(kForeground, kBackground);
     display.setCursor(scaleX(6), scaleY(96));
     display.print("Put the other unit into Pair too.");
     display.setCursor(scaleX(6), scaleY(110));
@@ -2044,7 +2044,7 @@ void drawLinkWardrive() {
     display.setCursor(scaleX(6), scaleY(56));
     display.print("PAIRED");
     display.setTextSize(1);
-    display.setTextColor(ILI9341_WHITE, kBackground);
+    display.setTextColor(kForeground, kBackground);
     display.setCursor(scaleX(6), scaleY(92));
     display.printf("Role: %s", linkRoleMaster ? "master" : "slave");
     display.setCursor(scaleX(6), scaleY(106));
@@ -2065,7 +2065,7 @@ void drawLinkWardrive() {
 
   // kLinkOff — unpaired Split setup. Pairing remains separate from Fleet.
   drawHeader("SPLIT", linkEspNowReady ? "two boards / separate CSVs" : "ESP-NOW unavailable");
-  display.setTextSize(1); display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextSize(1); display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(8), scaleY(52)); display.print("Pair two boards to divide Wi-Fi");
   display.setCursor(scaleX(8), scaleY(66)); display.print("channels. Each board uses its GPS.");
   drawSmallButton(8, 100, 224, 44, "Pair boards", kAccent);

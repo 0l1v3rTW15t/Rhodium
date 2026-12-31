@@ -343,7 +343,7 @@ void drawSettings() {
     display.setCursor(scaleX(8), scaleY(118)); display.print("TIMEZONE / DST: AUTOMATIC FROM GPS");
     display.setTextColor(gpsHasFix() ? kGood : kWarn, kBackground);
     display.setCursor(scaleX(8), scaleY(138)); display.print(gpsReceptionLabel());
-    display.setTextColor(ILI9341_WHITE, kBackground);
+    display.setTextColor(kForeground, kBackground);
     display.setCursor(scaleX(8), scaleY(158)); display.print(gpsTimestamp());
     display.setCursor(scaleX(8), scaleY(174)); display.print(gpsTimezoneLabel());
     display.setTextColor(kMuted, kBackground);

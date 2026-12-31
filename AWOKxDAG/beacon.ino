@@ -70,7 +70,7 @@ void drawBeaconFlood() {
   display.print(beaconFloodActive ? "FLOODING" : "IDLE");
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(92));
   display.printf("Frames sent: %lu",
                  static_cast<unsigned long>(beaconFramesSent));

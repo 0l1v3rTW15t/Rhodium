@@ -233,7 +233,7 @@ void drawHandshake() {
   }
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(82));
   display.print("BSSID: ");
   display.print(macToString(handshakeTargetBssid));

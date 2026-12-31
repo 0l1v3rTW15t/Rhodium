@@ -227,7 +227,7 @@ void drawTopoPopup(int idx) {
   const TopoAp& ap = topoAps[idx];
   // Design-grid overlay; scaled so it sits below the header and fills the width.
   display.fillRect(scaleX(kTopoPopupX), scaleY(kTopoPopupY), scaleX(kTopoPopupW), scaleY(kTopoPopupH), kPanel);
-  display.drawRect(scaleX(kTopoPopupX), scaleY(kTopoPopupY), scaleX(kTopoPopupW), scaleY(kTopoPopupH), kAccent);
+  display.drawRect(scaleX(kTopoPopupX), scaleY(kTopoPopupY), scaleX(kTopoPopupW), scaleY(kTopoPopupH), kBorder);
   display.setTextColor(kAccent, kPanel);
   display.setCursor(scaleX(kTopoPopupX + 4), scaleY(kTopoPopupY + 3));
   display.print(ap.ssid[0] ? clipped(ap.ssid, 36) : String("<hidden>"));

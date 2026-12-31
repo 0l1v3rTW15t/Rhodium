@@ -25,11 +25,11 @@ const char* bleIntelEcosystemName(uint8_t eco) {
 
 uint16_t bleIntelEcosystemColor(uint8_t eco) {
   switch (eco) {
-    case kBleEcoApple: return ILI9341_CYAN;
+    case kBleEcoApple: return kAccent;
     case kBleEcoGoogle: return ILI9341_YELLOW;
     case kBleEcoMicrosoft: return 0x5D1F;  // soft light blue
     case kBleEcoSamsung: return ILI9341_MAGENTA;
-    default: return ILI9341_WHITE;
+    default: return kForeground;
   }
 }
 

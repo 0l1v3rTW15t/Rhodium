@@ -764,7 +764,7 @@ void drawAdvancedWatch() {
   display.print(alert ? "ALERT" : "ALL CLEAR");
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(76));
   display.printf("Alerts %lu | APs %d | ch %d",
                  static_cast<unsigned long>(advancedAlertTotal),

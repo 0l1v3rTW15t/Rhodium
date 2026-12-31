@@ -69,7 +69,7 @@ void drawAuthFlood() {
   display.print(authFloodAlert ? "FLOOD" : "CLEAR");
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(90));
   display.printf("Auth/assoc per win: %lu",
                  static_cast<unsigned long>(authFloodRate));

@@ -356,7 +356,7 @@ void drawSpectrogram() {
   const char* bandTag = (specMode == kSpecMode24) ? "2.4"
                        : (specMode == kSpecModeAll) ? "2+5"
                        : (specMode == kSpecMode5) ? "5G" : "LCK";
-  display.drawRoundRect(scaleX(174), scaleY(5), scaleX(62), scaleY(30), 6, kAccent);
+  display.drawRoundRect(scaleX(174), scaleY(5), scaleX(62), scaleY(30), 6, kBorder);
   display.setTextSize(1);
   display.setTextColor(kAccent, kBackground);
   display.setCursor(scaleX(174) + (scaleX(62) - (int)strlen(bandTag) * 6) / 2,
@@ -365,7 +365,7 @@ void drawSpectrogram() {
 
 #ifdef AWOK_MINI_DISPLAY
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(2, 46);
   display.printf("Mode: %-7s Ch: %-2u", modeLabel, specCurrentChannel);
   display.setCursor(2, 58);
@@ -389,7 +389,7 @@ void drawSpectrogram() {
   const int base = specBandBase();
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(5), scaleY(46));
   display.printf("Ch %-2u (%s)  Peak: %3d dBm  Noise: %3d dBm",
                  specCurrentChannel,
@@ -431,7 +431,7 @@ void drawSpectrogram() {
     const int pv = peakLine[px];
     int ph = pv * sMaxH / 100;
     if (ph > sMaxH) ph = sMaxH;
-    if (pv > 0) display.fillRect(xl, sBaseY - ph, cw, 1, ILI9341_WHITE);
+    if (pv > 0) display.fillRect(xl, sBaseY - ph, cw, 1, kForeground);
   }
 
   display.drawFastHLine(colX(0), sBaseY, colX(bw) - colX(0), kMuted);
@@ -440,7 +440,7 @@ void drawSpectrogram() {
   if (markIdx >= 0 && markIdx < total) {
     const int mx = colX(total > 1 ? markIdx * (bw - 1) / (total - 1) : 0);
     display.drawFastVLine(mx, sBaseY - sMaxH - scaleY(2), sMaxH + scaleY(2),
-                          ILI9341_WHITE);
+                          kForeground);
   }
 
   if (specMode == kSpecMode24) {

@@ -93,7 +93,7 @@ void drawEvilPortal() {
   display.print(evilPortalActive ? "SERVING" : "IDLE");
 
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(90));
   display.print("SSID: ");
   display.print(portalSsid.length() ? portalSsid : String(kPortalSsid));

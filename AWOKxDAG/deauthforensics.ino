@@ -304,7 +304,7 @@ void drawDeauthForensics() {
   display.setTextSize(1);
   if (attackActive) {
     display.fillRect(scaleX(0), scaleY(42), scaleX(128), scaleY(14), ILI9341_RED);
-    display.setTextColor(ILI9341_WHITE, ILI9341_RED);
+    display.setTextColor(kForeground, ILI9341_RED);
     display.setCursor(scaleX(4), scaleY(45));
     display.print("! ACTIVE ATTACK !");
   } else {
@@ -313,7 +313,7 @@ void drawDeauthForensics() {
     display.print(AwokPins::kDualBand ? "Dual-Band 2.4/5G Active" : "Monitoring Airwaves");
   }
 
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(2), scaleY(60));
   if (pages > 1) {
     display.printf("Tgt:%-2lu Bc:%-2lu pg %d/%d",
@@ -351,7 +351,7 @@ void drawDeauthForensics() {
   // Touch screen (240x320)
   if (attackActive) {
     display.fillRect(scaleX(8), scaleY(42), scaleX(224), scaleY(20), ILI9341_RED);
-    display.setTextColor(ILI9341_WHITE, ILI9341_RED);
+    display.setTextColor(kForeground, ILI9341_RED);
     display.setTextSize(1);
     display.setCursor(scaleX(14), scaleY(48));
     display.print("! ATTACK DETECTED: DEAUTHENTICATION !");
@@ -395,7 +395,7 @@ void drawDeauthForensics() {
       uint16_t tCol = ILI9341_YELLOW;
       const char* tStr = "BCAST";
       if (ev.attackType == kDeauthTypeTargeted) { tCol = ILI9341_RED; tStr = "TARGET"; }
-      else if (ev.attackType == kDeauthTypeDisassoc) { tCol = ILI9341_CYAN; tStr = "DISAS"; }
+      else if (ev.attackType == kDeauthTypeDisassoc) { tCol = kAccent; tStr = "DISAS"; }
       else if (ev.attackType == kDeauthTypeAnomaly) { tCol = ILI9341_MAGENTA; tStr = "ANOM "; }
 
       display.setTextColor(tCol, kBackground);
@@ -403,7 +403,7 @@ void drawDeauthForensics() {
       display.print(tStr);
 
       // Victim MAC (last 3 bytes)
-      display.setTextColor(ILI9341_WHITE, kBackground);
+      display.setTextColor(kForeground, kBackground);
       display.setCursor(scaleX(50), scaleY(y + 3));
       if (ev.targetMac[0] == 0xFF) {
         display.print("FF:FF:FF");
@@ -417,7 +417,7 @@ void drawDeauthForensics() {
       display.printf("%02X:%02X:%02X", ev.bssid[3], ev.bssid[4], ev.bssid[5]);
 
       // Channel (Cyan for 5 GHz, White for 2.4 GHz)
-      display.setTextColor(ev.channel > 14 ? ILI9341_CYAN : ILI9341_WHITE, kBackground);
+      display.setTextColor(ev.channel > 14 ? kAccent : kForeground, kBackground);
       display.setCursor(scaleX(158), scaleY(y + 3));
       display.printf("%-3u", ev.channel);
 

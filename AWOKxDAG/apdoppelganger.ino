@@ -271,7 +271,7 @@ void drawApDoppelganger() {
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(52));
   display.print("Target: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.print(clipped(apDoppelSsid.length() ? apDoppelSsid : "<hidden>", 24));
   display.setCursor(scaleX(6), scaleY(67));
   display.print(macToString(apDoppelBssid));
@@ -285,7 +285,7 @@ void drawApDoppelganger() {
   display.setCursor(scaleX(6), scaleY(114));
   display.print(apDoppelHasEvidence ? "CLOCK CONFLICT" : "LEARNING");
   display.setTextSize(1);
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.setCursor(scaleX(6), scaleY(150));
   if (apDoppelHasEvidence) {
     char line[64];

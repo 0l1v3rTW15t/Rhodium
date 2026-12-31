@@ -72,14 +72,14 @@ void drawStatus() {
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(y));
   display.print("Uptime: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.print(uptimeString());
   y += step;
 
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(y));
   display.print("Power: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   if (AwokPins::kBatteryAdc >= 0) {
     const int mv = analogReadMilliVolts(AwokPins::kBatteryAdc);
     display.printf("%.2f V", mv * AwokPins::kBatteryDivider / 1000.0f);
@@ -94,21 +94,21 @@ void drawStatus() {
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(y));
   display.print("Free heap: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.printf("%u KB", static_cast<unsigned>(ESP.getFreeHeap() / 1024));
   y += step;
 
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(y));
   display.print("Chip temp: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.printf("%.1f C", temperatureRead());
   y += step;
 
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(y));
   display.print("SD card: ");
-  display.setTextColor(sdReady ? ILI9341_WHITE : kWarn, kBackground);
+  display.setTextColor(sdReady ? kForeground : kWarn, kBackground);
   if (sdReady) {
     const uint32_t totalMb = static_cast<uint32_t>(SD.totalBytes() / 1048576ULL);
     const uint32_t usedMb = static_cast<uint32_t>(SD.usedBytes() / 1048576ULL);
@@ -140,7 +140,7 @@ void drawStatus() {
   display.setTextColor(kMuted, kBackground);
   display.setCursor(scaleX(6), scaleY(y));
   display.print("Wi-Fi MAC: ");
-  display.setTextColor(ILI9341_WHITE, kBackground);
+  display.setTextColor(kForeground, kBackground);
   display.print(WiFi.macAddress());
   y += step;
 
